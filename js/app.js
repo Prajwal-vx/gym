@@ -95,7 +95,7 @@ function revealOnScroll() {
           obs.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -60px 0px', threshold: 0.05 });
+    }, { rootMargin: '0px 0px 40px 0px', threshold: 0.01 });
     targets.forEach(el => observer.observe(el));
   } else {
     targets.forEach(el => el.classList.add('visible'));
@@ -226,17 +226,20 @@ function field(id, limit) {
   return clampText(el ? el.value : '', limit);
 }
 
-function validateCoreFields(name, phone, email) {
+function validateCoreFields(name, phone, email, prefix) {
   if (!name) {
     showToast('⚠️ Please enter your name.');
+    if (prefix) document.getElementById(prefix + '-name')?.focus();
     return { ok: false };
   }
   if (!phone || !isValidPhone(phone)) {
     showToast('⚠️ Please enter a valid phone number.');
+    if (prefix) document.getElementById(prefix + '-phone')?.focus();
     return { ok: false };
   }
   if (email && !isValidEmail(email)) {
     showToast('⚠️ Please enter a valid email address (or leave it empty).');
+    if (prefix) document.getElementById(prefix + '-email')?.focus();
     return { ok: false };
   }
   return { ok: true, name, phone, email };
@@ -244,7 +247,7 @@ function validateCoreFields(name, phone, email) {
 
 function submitTrial(e) {
   e.preventDefault();
-  const core = validateCoreFields(field('trial-name', FIELD_LIMITS.name), field('trial-phone', FIELD_LIMITS.phone), field('trial-email', FIELD_LIMITS.email));
+  const core = validateCoreFields(field('trial-name', FIELD_LIMITS.name), field('trial-phone', FIELD_LIMITS.phone), field('trial-email', FIELD_LIMITS.email), 'trial');
   if (!core.ok) return;
   const data = {
     id: Date.now(),
@@ -266,7 +269,7 @@ function submitTrial(e) {
 
 function submitMembership(e) {
   e.preventDefault();
-  const core = validateCoreFields(field('inq-name', FIELD_LIMITS.name), field('inq-phone', FIELD_LIMITS.phone), field('inq-email', FIELD_LIMITS.email));
+  const core = validateCoreFields(field('inq-name', FIELD_LIMITS.name), field('inq-phone', FIELD_LIMITS.phone), field('inq-email', FIELD_LIMITS.email), 'inq');
   if (!core.ok) return;
   const data = {
     id: Date.now(),
@@ -288,7 +291,7 @@ function submitMembership(e) {
 
 function submitInquiry(e) {
   e.preventDefault();
-  const core = validateCoreFields(field('cf-name', FIELD_LIMITS.name), field('cf-phone', FIELD_LIMITS.phone), field('cf-email', FIELD_LIMITS.email));
+  const core = validateCoreFields(field('cf-name', FIELD_LIMITS.name), field('cf-phone', FIELD_LIMITS.phone), field('cf-email', FIELD_LIMITS.email), 'cf');
   if (!core.ok) return;
   const data = {
     id: Date.now(),
