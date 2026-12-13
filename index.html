@@ -3,56 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Train at IRONFORGE GYM with expert coaches, strength and group programs, and flexible memberships. Book a free trial today." />
-  <meta name="theme-color" content="#0a0a0a" />
-  <!-- CSP: restricts script/style/font/image/connect sources. Inline is still
-       required by the existing inline event handlers and JS-injected styles.
+  <meta name="description" content="Train at IRONFORGE GYM in Bandra West, Mumbai. Competition-grade strength equipment, coaching, conditioning, and recovery under one roof." />
+  <meta name="theme-color" content="#0b0c0e" />
+  <!-- Strict CSP: inline scripts and inline styles are disallowed.
        For a real deployment also send header-based CSP (with frame-ancestors,
        which <meta> cannot express) — see deploy/nginx.conf.example. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'" />
-  <title>IRONFORGE GYM — Forge Your Legacy</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'" />
+  <title>IRONFORGE GYM — Strength, Conditioning &amp; Recovery</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/site.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
 
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-<!-- ========== LOADER ========== -->
-<div id="loader" aria-hidden="true">
-  <div class="loader-inner">
-    <div class="loader-logo">IRONFORGE</div>
-    <div class="loader-bar"><div class="loader-fill"></div></div>
-    <p>Forging Your Experience...</p>
-  </div>
-</div>
-
-<!-- ========== CURSOR ========== -->
-
-<!-- ========== PARTICLES ========== -->
-
 <!-- ========== NAV ========== -->
 <nav id="navbar" aria-label="Main navigation">
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <div class="nav-container">
     <a class="nav-logo" href="#home" aria-label="IRONFORGE Gym home">
       <span class="logo-iron">IRON</span><span class="logo-forge">FORGE</span>
-      <div class="logo-tagline">GYM</div>
+      <span class="logo-tagline">Bandra West</span>
     </a>
     <ul class="nav-links" id="navLinks">
-      <li><a href="#home">Home</a></li>
-      <li><a href="#about">About</a></li>
+      <li><a href="#about">Facility</a></li>
       <li><a href="#programs">Programs</a></li>
-      <li><a href="#trainers">Trainers</a></li>
-      <li><a href="#gallery">Gallery</a></li>
-      <li><a href="#membership">Membership</a></li>
+      <li><a href="#schedule">Schedule</a></li>
+      <li><a href="#trainers">Coaches</a></li>
+      <li><a href="#membership">Plans</a></li>
       <li><a href="#contact">Contact</a></li>
-      <li><button type="button" class="nav-btn secondary" onclick="openMemberLoginModal()">Member Login</button></li>
-      <li><button type="button" class="nav-btn" onclick="openTrialModal()">Free Trial</button></li>
+      <li class="nav-actions-group">
+        <button type="button" class="nav-btn secondary" data-action="open-member">Member Portal</button>
+        <button type="button" class="nav-btn" data-action="open-trial">Free Trial</button>
+      </li>
     </ul>
-    <button class="hamburger" id="hamburger" type="button" aria-label="Open navigation" aria-controls="navLinks" aria-expanded="false" onclick="toggleMenu()">
+    <button class="hamburger" id="hamburger" type="button" aria-label="Open navigation" aria-controls="navLinks" aria-expanded="false" data-action="toggle-menu">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -61,149 +49,165 @@
 <!-- ========== HERO ========== -->
 <main id="main-content">
 <section id="home" class="hero">
-  <div class="hero-bg-text">IRONFORGE</div>
-  <div class="hero-content">
-    <div class="hero-badge"><span>Est. 2020</span> — Premium Fitness Experience</div>
-    <h1 class="hero-title">
-      <span class="line line-1">FORGE YOUR</span>
-      <span class="line line-2 orange">STRONGEST</span>
-      <span class="line line-3">SELF</span>
-    </h1>
-    <p class="hero-sub">Where iron meets ambition. Train harder, recover smarter, and transform into the athlete you were meant to be.</p>
-    <div class="hero-cta">
-      <button class="btn-primary" onclick="openTrialModal()"><i class="fas fa-fire"></i> Book Free Trial</button>
-      <button class="btn-secondary" onclick="smoothScrollTo('#programs')"><i class="fas fa-play"></i> Explore Programs</button>
-    </div>
-    <div class="hero-stats">
-      <div class="stat"><span class="stat-num" data-target="2500">0</span><span>+</span><p>Members</p></div>
-      <div class="stat-divider"></div>
-      <div class="stat"><span class="stat-num" data-target="18">0</span><span>+</span><p>Expert Trainers</p></div>
-      <div class="stat-divider"></div>
-      <div class="stat"><span class="stat-num" data-target="35">0</span><span>+</span><p>Programs</p></div>
-      <div class="stat-divider"></div>
-      <div class="stat"><span class="stat-num" data-target="98">0</span><span>%</span><p>Success Rate</p></div>
-    </div>
+  <div class="hero-backdrop" aria-hidden="true">
+    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1600&h=1000&fit=crop&crop=center&auto=format&q=80" alt="" fetchpriority="high" decoding="sync" />
   </div>
-  <div class="hero-visual">
-    <div class="hero-image-stack">
-      <div class="hero-img-card card-1">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=500&fit=crop&crop=center&auto=format&q=80" alt="Gym Training" />
-        <div class="card-label"><i class="fas fa-dumbbell"></i> Strength Zone</div>
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <div class="hero-eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Bandra West, Mumbai &middot; Est. 2020</div>
+      <h1 class="hero-title">
+        <span class="line">BUILT FOR</span>
+        <span class="line orange">MEASURABLE</span>
+        <span class="line">STRENGTH</span>
+      </h1>
+      <p class="hero-sub">Calibrated barbells, 25m conditioning turf, combat sports, and a contrast recovery suite under one roof. Every member trains with structured blocks and coaches on the floor.</p>
+      <div class="hero-cta">
+        <button type="button" class="btn-primary" data-action="open-trial">Book 7-Day Free Trial <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        <button type="button" class="btn-secondary" data-action="scroll-to" data-target="#schedule">View Timetable</button>
       </div>
-      <div class="hero-img-card card-2">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=300&h=380&fit=crop&crop=center&auto=format&q=80" alt="Cardio Training" />
-        <div class="card-label"><i class="fas fa-heartbeat"></i> Cardio Zone</div>
-      </div>
-      <div class="hero-floating-badge badge-1"><i class="fas fa-trophy"></i> Premium Gym</div>
-      <div class="hero-floating-badge badge-2"><i class="fas fa-star"></i> 4.9 Rating</div>
+      <dl class="hero-stats">
+        <div class="stat">
+          <dt>Floor Area</dt>
+          <dd>14,000 <small>sq ft</small></dd>
+        </div>
+        <div class="stat">
+          <dt>Comp Racks</dt>
+          <dd>6 <small>Eleiko</small></dd>
+        </div>
+        <div class="stat">
+          <dt>Weekly Classes</dt>
+          <dd>35+</dd>
+        </div>
+        <div class="stat">
+          <dt>Class Cap</dt>
+          <dd>16 <small>max</small></dd>
+        </div>
+      </dl>
     </div>
-  </div>
-  <div class="scroll-indicator">
-    <div class="scroll-line"></div>
-    <span>Scroll Down</span>
+
+    <aside class="hero-floor-card" aria-label="Today's gym status and next class">
+      <div class="floor-card-head">
+        <span class="floor-status-badge" id="hero-open-status">Open Now</span>
+        <span class="floor-hours" id="hero-today-hours">5:00 AM &ndash; 11:00 PM</span>
+      </div>
+      <div class="floor-card-body">
+        <span class="floor-label">Next Coached Session</span>
+        <h2 id="hero-next-class">Powerlifting &amp; Strength</h2>
+        <p class="floor-meta" id="hero-next-meta">Today &middot; 6:00 PM &middot; Coach Rajan Sharma</p>
+        <div class="floor-highlights">
+          <div><span>Recovery</span><strong>90&deg;C Sauna &amp; 8&deg;C Plunge</strong></div>
+          <div><span>24/7 Access</span><strong>Elite &amp; Champion</strong></div>
+        </div>
+      </div>
+      <div class="floor-card-foot">
+        <button type="button" class="btn-primary full-width" id="hero-next-book-btn" data-action="open-trial" data-program="Powerlifting &amp; Strength" data-time="6:00 PM">Reserve Trial Spot</button>
+        <a href="#gallery" class="floor-tour-link">Tour the 14,000 sq ft facility <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </aside>
   </div>
 </section>
 
-<!-- ========== TICKER ========== -->
-<div class="ticker-wrap">
-  <div class="ticker">
-    <span>STRENGTH TRAINING</span><span class="dot">✦</span>
-    <span>CARDIO BLAST</span><span class="dot">✦</span>
-    <span>YOGA &amp; FLEXIBILITY</span><span class="dot">✦</span>
-    <span>BOXING</span><span class="dot">✦</span>
-    <span>HIIT CLASSES</span><span class="dot">✦</span>
-    <span>NUTRITION COACHING</span><span class="dot">✦</span>
-    <span>PERSONAL TRAINING</span><span class="dot">✦</span>
-    <span>BODY TRANSFORMATION</span><span class="dot">✦</span>
-    <span>STRENGTH TRAINING</span><span class="dot">✦</span>
-    <span>CARDIO BLAST</span><span class="dot">✦</span>
-    <span>YOGA &amp; FLEXIBILITY</span><span class="dot">✦</span>
-    <span>BOXING</span><span class="dot">✦</span>
+<!-- ========== QUICK PATHS ========== -->
+<div class="quick-strip" aria-label="Quick actions">
+  <div class="container quick-strip-grid">
+    <a href="#programs" class="quick-item">
+      <span class="quick-num">01</span>
+      <div>
+        <strong>6 Training Tracks</strong>
+        <span>Strength, HIIT, Boxing, Mobility &amp; Recomp</span>
+      </div>
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
+    </a>
+    <a href="#calculator" class="quick-item">
+      <span class="quick-num">02</span>
+      <div>
+        <strong>Macro &amp; 1RM Tools</strong>
+        <span>Calculate daily targets and working weights</span>
+      </div>
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
+    </a>
+    <a href="#membership" class="quick-item">
+      <span class="quick-num">03</span>
+      <div>
+        <strong>From ₹1,499/mo</strong>
+        <span>7-day free trial &middot; Zero joining fee</span>
+      </div>
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
+    </a>
   </div>
 </div>
 
-<!-- ========== ABOUT ========== -->
+<!-- ========== ABOUT / FACILITY ========== -->
 <section id="about" class="about section">
   <div class="container">
     <div class="about-grid">
       <div class="about-images">
         <div class="about-img-main reveal">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&h=600&fit=crop&crop=center&auto=format&q=80" alt="Gym Interior" />
-          <div class="img-overlay-badge">
-            <div class="pulse-ring"></div>
-            <i class="fas fa-dumbbell"></i>
-            <span>Premium Equipment</span>
-          </div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&h=800&fit=crop&crop=center&auto=format&q=80" alt="IRONFORGE main strength floor and racks" width="700" height="800" />
         </div>
         <div class="about-img-secondary reveal">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=300&h=250&fit=crop&crop=center&auto=format&q=80" alt="Training" />
-        </div>
-        <div class="about-experience-badge reveal">
-          <div class="exp-num">6+</div>
-          <div class="exp-text">Years of Excellence</div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=450&h=360&fit=crop&crop=center&auto=format&q=80" alt="Barbell conditioning session" width="450" height="360" />
         </div>
       </div>
       <div class="about-content reveal">
-        <div class="section-tag">About IRONFORGE</div>
-        <h2 class="section-title">Not Just A Gym — <span class="orange">A Transformation Hub</span></h2>
-        <p>IRONFORGE was built on one belief: every person has an athlete inside them waiting to be unleashed. We combine cutting-edge equipment, science-backed programs, and world-class coaches to give you the ultimate fitness edge.</p>
+        <div class="section-tag">The Facility</div>
+        <h2 class="section-title">Everything Required for <span class="orange">Consistent Progress</span></h2>
+        <p>We designed IRONFORGE around how serious training actually works: zero wait times for squat racks, structured programming blocks, and coaches on the floor who correct your form before you ask.</p>
         <div class="about-features">
-          <div class="feature-item"><i class="fas fa-check-circle"></i> State-of-the-art equipment worth ₹2 Crore+</div>
-          <div class="feature-item"><i class="fas fa-check-circle"></i> AI-powered personalized workout plans</div>
-          <div class="feature-item"><i class="fas fa-check-circle"></i> In-house dietitian &amp; nutrition coaching</div>
-          <div class="feature-item"><i class="fas fa-check-circle"></i> Recovery zone with sauna &amp; ice bath</div>
-          <div class="feature-item"><i class="fas fa-check-circle"></i> 24/7 access for premium members</div>
-          <div class="feature-item"><i class="fas fa-check-circle"></i> Biometric attendance &amp; progress tracking</div>
+          <div class="feature-item"><i class="fas fa-check" aria-hidden="true"></i> Eleiko &amp; Rogue calibrated plates and racks</div>
+          <div class="feature-item"><i class="fas fa-check" aria-hidden="true"></i> Periodized 12-week strength &amp; conditioning blocks</div>
+          <div class="feature-item"><i class="fas fa-check" aria-hidden="true"></i> In-house sports nutritionist &amp; macro planning</div>
+          <div class="feature-item"><i class="fas fa-check" aria-hidden="true"></i> Finnish sauna, cold plunge &amp; compression boots</div>
+          <div class="feature-item"><i class="fas fa-check" aria-hidden="true"></i> 24/7 keycard access on Elite &amp; Champion plans</div>
+          <div class="feature-item"><i class="fas fa-check" aria-hidden="true"></i> Dedicated boxing ring &amp; heavy bag zone</div>
         </div>
-        <button class="btn-primary" onclick="openInquiryModal()">Join The Family <i class="fas fa-arrow-right"></i></button>
+        <div class="about-actions">
+          <button type="button" class="btn-primary" data-action="open-inquiry">Request Membership Info <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+          <a href="#calculator" class="btn-secondary">Try Training Calculators</a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ========== UNIQUE FEATURES ========== -->
+<!-- ========== TRAINING PILLARS ========== -->
 <section class="unique-features section">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-tag">Why We're Different</div>
-      <h2 class="section-title">Features That Set Us <span class="orange">Apart</span></h2>
+      <div class="section-tag">Training Standards</div>
+      <h2 class="section-title">How We <span class="orange">Coach</span></h2>
+      <p>No crowded circuits or random workouts. Every pillar is built to deliver measurable strength, conditioning, and longevity.</p>
     </div>
     <div class="features-grid">
       <div class="feature-card reveal">
-        <div class="feature-icon"><i class="fas fa-brain"></i></div>
-        <h3>AI Workout Planner</h3>
-        <p>Our proprietary AI analyzes your body metrics, goals, and recovery to generate a perfectly tailored daily workout — updated in real-time.</p>
-        <div class="feature-tag">Exclusive</div>
+        <div class="feature-icon"><i class="fas fa-dumbbell" aria-hidden="true"></i></div>
+        <h3>Structured Programming</h3>
+        <p>Every member starts with a movement screen and a 6-week progressive overload block tailored to their training age and schedule.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
-        <h3>Real-Time Progress Dashboard</h3>
-        <p>Track every lift, every rep, every calorie. Your personal dashboard gives you a 360° view of your transformation journey.</p>
-        <div class="feature-tag">Data-Driven</div>
+        <div class="feature-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+        <h3>Benchmarked Progress</h3>
+        <p>Track working weights, body composition, and conditioning benchmarks every four weeks with your assigned floor coach.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="feature-icon"><i class="fas fa-utensils"></i></div>
-        <h3>Nutrition Bar On-Site</h3>
-        <p>Grab post-workout meals, custom protein shakes, and dietitian-approved snacks without leaving the gym.</p>
-        <div class="feature-tag">Exclusive</div>
+        <div class="feature-icon"><i class="fas fa-utensils" aria-hidden="true"></i></div>
+        <h3>Fuel &amp; Macro Bar</h3>
+        <p>Post-session whey shakes, balanced macro bowls, and practical meal guidance from our registered dietitian.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="feature-icon"><i class="fas fa-snowflake"></i></div>
+        <div class="feature-icon"><i class="fas fa-temperature-low" aria-hidden="true"></i></div>
         <h3>Recovery Suite</h3>
-        <p>Access our premium sauna, steam room, ice bath, and massage chairs — the ultimate recovery experience after intense sessions.</p>
-        <div class="feature-tag">Premium</div>
+        <p>Contrast therapy with a 90&deg;C sauna and 8&deg;C cold plunge, plus mobility stations to keep joints healthy under heavy loads.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="feature-icon"><i class="fas fa-users"></i></div>
-        <h3>Community Challenges</h3>
-        <p>Monthly fitness challenges with real prizes. Compete with members, earn badges, and climb the leaderboard while getting fit.</p>
-        <div class="feature-tag">Community</div>
+        <div class="feature-icon"><i class="fas fa-fist-raised" aria-hidden="true"></i></div>
+        <h3>Combat &amp; Conditioning</h3>
+        <p>Technical boxing, kickboxing, and metabolic conditioning led by competitive fighters and S&amp;C specialists.</p>
       </div>
       <div class="feature-card reveal">
-        <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
-        <h3>Ironforge App</h3>
-        <p>Book classes, track workouts, chat with trainers, order nutrition, and manage your membership — all from one app.</p>
-        <div class="feature-tag">Digital</div>
+        <div class="feature-icon"><i class="fas fa-users" aria-hidden="true"></i></div>
+        <h3>Small-Group Cap</h3>
+        <p>Group classes are capped at 16 athletes so coaches can cue technique, scale loads, and keep sessions safe.</p>
       </div>
     </div>
   </div>
@@ -213,81 +217,164 @@
 <section id="programs" class="programs section">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-tag">Our Programs</div>
-      <h2 class="section-title">Train With <span class="orange">Purpose</span></h2>
+      <div class="section-tag">Programs</div>
+      <h2 class="section-title">Training <span class="orange">Tracks</span></h2>
+      <p>Pick a primary track or combine classes. Click any program to book a free trial session pre-selected for that track.</p>
     </div>
     <div class="programs-grid">
-      <div class="program-card reveal" style="--delay:0s">
+      <article class="program-card reveal">
         <div class="program-img">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="Strength Training" />
-          <div class="program-overlay"></div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&h=400&fit=crop&crop=center&auto=format&q=80" alt="Barbell strength training" width="600" height="400" />
         </div>
         <div class="program-info">
-          <div class="program-meta"><span class="difficulty hard">Advanced</span><span class="duration"><i class="fas fa-clock"></i> 60 min</span></div>
+          <div class="program-meta"><span class="difficulty hard">All Levels</span><span class="duration"><i class="fas fa-clock" aria-hidden="true"></i> 60 min</span></div>
           <h3>Powerlifting &amp; Strength</h3>
-          <p>Build raw, functional strength with our periodized powerlifting program led by certified coaches.</p>
-          <button class="program-btn" onclick="openTrialModal()">Book Trial Class <i class="fas fa-arrow-right"></i></button>
+          <p>Squat, bench, deadlift, and accessory hypertrophy built around progressive 6-week cycles.</p>
+          <button type="button" class="program-btn" data-action="open-trial" data-program="Powerlifting &amp; Strength">Book Trial Class <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
-      <div class="program-card reveal" style="--delay:0.1s">
+      </article>
+      <article class="program-card reveal">
         <div class="program-img">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="HIIT" />
-          <div class="program-overlay"></div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&h=400&fit=crop&crop=center&auto=format&q=80" alt="HIIT conditioning class" width="600" height="400" />
         </div>
         <div class="program-info">
-          <div class="program-meta"><span class="difficulty medium">Intermediate</span><span class="duration"><i class="fas fa-clock"></i> 45 min</span></div>
+          <div class="program-meta"><span class="difficulty medium">Intermediate</span><span class="duration"><i class="fas fa-clock" aria-hidden="true"></i> 45 min</span></div>
           <h3>HIIT Blast</h3>
-          <p>High-intensity interval training that burns fat fast and builds cardiovascular endurance.</p>
-          <button class="program-btn" onclick="openTrialModal()">Book Trial Class <i class="fas fa-arrow-right"></i></button>
+          <p>Heart-rate-zoned intervals on ergs, sleds, and kettlebells to build work capacity and burn fat.</p>
+          <button type="button" class="program-btn" data-action="open-trial" data-program="HIIT Blast">Book Trial Class <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
-      <div class="program-card reveal" style="--delay:0.2s">
+      </article>
+      <article class="program-card reveal">
         <div class="program-img">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1552196563-55cd4e45efb3?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="Yoga" />
-          <div class="program-overlay"></div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1552196563-55cd4e45efb3?w=600&h=400&fit=crop&crop=center&auto=format&q=80" alt="Yoga and mobility session" width="600" height="400" />
         </div>
         <div class="program-info">
-          <div class="program-meta"><span class="difficulty easy">Beginner</span><span class="duration"><i class="fas fa-clock"></i> 60 min</span></div>
-          <h3>Yoga &amp; Mindfulness</h3>
-          <p>Flexibility, balance, and mental clarity through guided yoga sessions for all fitness levels.</p>
-          <button class="program-btn" onclick="openTrialModal()">Book Trial Class <i class="fas fa-arrow-right"></i></button>
+          <div class="program-meta"><span class="difficulty easy">Beginner Friendly</span><span class="duration"><i class="fas fa-clock" aria-hidden="true"></i> 60 min</span></div>
+          <h3>Yoga &amp; Mobility</h3>
+          <p>Joint range of motion, breathwork, and active recovery designed for lifters and desk-bound athletes.</p>
+          <button type="button" class="program-btn" data-action="open-trial" data-program="Yoga &amp; Mindfulness">Book Trial Class <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
-      <div class="program-card reveal" style="--delay:0.3s">
+      </article>
+      <article class="program-card reveal">
         <div class="program-img">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="Boxing" />
-          <div class="program-overlay"></div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=600&h=400&fit=crop&crop=center&auto=format&q=80" alt="Boxing and heavy bag training" width="600" height="400" />
         </div>
         <div class="program-info">
-          <div class="program-meta"><span class="difficulty hard">All Levels</span><span class="duration"><i class="fas fa-clock"></i> 60 min</span></div>
+          <div class="program-meta"><span class="difficulty hard">All Levels</span><span class="duration"><i class="fas fa-clock" aria-hidden="true"></i> 60 min</span></div>
           <h3>Boxing &amp; MMA</h3>
-          <p>Learn real fighting techniques while getting one of the most complete full-body workouts imaginable.</p>
-          <button class="program-btn" onclick="openTrialModal()">Book Trial Class <i class="fas fa-arrow-right"></i></button>
+          <p>Footwork, pad work, heavy bag combinations, and conditioning drills with zero mandatory sparring.</p>
+          <button type="button" class="program-btn" data-action="open-trial" data-program="Boxing &amp; MMA">Book Trial Class <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
-      <div class="program-card reveal" style="--delay:0.4s">
+      </article>
+      <article class="program-card reveal">
         <div class="program-img">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="CrossFit" />
-          <div class="program-overlay"></div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=600&h=400&fit=crop&crop=center&auto=format&q=80" alt="Functional fitness training" width="600" height="400" />
         </div>
         <div class="program-info">
-          <div class="program-meta"><span class="difficulty medium">Intermediate</span><span class="duration"><i class="fas fa-clock"></i> 50 min</span></div>
+          <div class="program-meta"><span class="difficulty medium">Intermediate</span><span class="duration"><i class="fas fa-clock" aria-hidden="true"></i> 50 min</span></div>
           <h3>CrossFit X</h3>
-          <p>Functional movements at high intensity. Develop strength, agility, and endurance simultaneously.</p>
-          <button class="program-btn" onclick="openTrialModal()">Book Trial Class <i class="fas fa-arrow-right"></i></button>
+          <p>Olympic lifts, gymnastics fundamentals, and mixed-modal metcons scaled cleanly to your level.</p>
+          <button type="button" class="program-btn" data-action="open-trial" data-program="CrossFit X">Book Trial Class <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
-      <div class="program-card reveal" style="--delay:0.5s">
+      </article>
+      <article class="program-card reveal">
         <div class="program-img">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="Body Transformation" />
-          <div class="program-overlay"></div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&h=400&fit=crop&crop=center&auto=format&q=80" alt="Body transformation coaching" width="600" height="400" />
         </div>
         <div class="program-info">
-          <div class="program-meta"><span class="difficulty easy">All Levels</span><span class="duration"><i class="fas fa-clock"></i> 12 Weeks</span></div>
-          <h3>Body Transformation</h3>
-          <p>12-week complete transformation program combining training, nutrition, and lifestyle coaching.</p>
-          <button class="program-btn" onclick="openTrialModal()">Book Trial Class <i class="fas fa-arrow-right"></i></button>
+          <div class="program-meta"><span class="difficulty easy">12-Week Cohort</span><span class="duration"><i class="fas fa-clock" aria-hidden="true"></i> Guided</span></div>
+          <h3>Body Recomposition</h3>
+          <p>Structured 12-week coaching combining 3-4 weekly lifts, step targets, and bi-weekly dietitian check-ins.</p>
+          <button type="button" class="program-btn" data-action="open-trial" data-program="Body Transformation">Book Trial Class <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ========== INTERACTIVE CALCULATOR ========== -->
+<section id="calculator" class="calculator section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Training Tools</div>
+      <h2 class="section-title">Macro &amp; <span class="orange">Strength Calculator</span></h2>
+      <p>Estimate your daily calorie and protein targets or calculate your 1-Rep Max working weights before stepping on the floor.</p>
+    </div>
+    <div class="calc-shell reveal">
+      <div class="calc-tabs" role="tablist" aria-label="Training calculators">
+        <button type="button" class="calc-tab active" id="calc-tab-macros" role="tab" aria-selected="true" aria-controls="calc-panel-macros" data-calc-tab="macros">Calorie &amp; Macro Target</button>
+        <button type="button" class="calc-tab" id="calc-tab-1rm" role="tab" aria-selected="false" aria-controls="calc-panel-1rm" data-calc-tab="1rm">1-Rep Max &amp; Training Zones</button>
+      </div>
+
+      <div id="calc-panel-macros" class="calc-panel" role="tabpanel" aria-labelledby="calc-tab-macros">
+        <form id="calc-macros-form" class="calc-form">
+          <div class="calc-inputs-grid">
+            <div class="form-group">
+              <label for="calc-sex">Sex</label>
+              <select id="calc-sex">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="calc-age">Age (years)</label>
+              <input type="number" id="calc-age" min="15" max="85" value="28" required />
+            </div>
+            <div class="form-group">
+              <label for="calc-weight">Weight (kg)</label>
+              <input type="number" id="calc-weight" min="35" max="220" step="0.5" value="74" required />
+            </div>
+            <div class="form-group">
+              <label for="calc-height">Height (cm)</label>
+              <input type="number" id="calc-height" min="130" max="225" value="175" required />
+            </div>
+            <div class="form-group">
+              <label for="calc-activity">Weekly Training</label>
+              <select id="calc-activity">
+                <option value="1.2">Sedentary (0&ndash;1 days/wk)</option>
+                <option value="1.375">Light (2&ndash;3 days/wk)</option>
+                <option value="1.55" selected>Moderate (3&ndash;5 days/wk)</option>
+                <option value="1.725">High (6&ndash;7 days/wk)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="calc-goal">Primary Goal</label>
+              <select id="calc-goal">
+                <option value="cut">Fat Loss (&minus;450 kcal)</option>
+                <option value="maintain">Maintenance &amp; Performance</option>
+                <option value="bulk">Lean Muscle Gain (+300 kcal)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Calculate Daily Targets</button>
+        </form>
+        <div id="calc-macros-result" class="calc-result" aria-live="polite"></div>
+      </div>
+
+      <div id="calc-panel-1rm" class="calc-panel" role="tabpanel" aria-labelledby="calc-tab-1rm" hidden>
+        <form id="calc-1rm-form" class="calc-form">
+          <div class="calc-inputs-grid calc-inputs-3">
+            <div class="form-group">
+              <label for="orm-lift">Lift</label>
+              <select id="orm-lift">
+                <option value="Back Squat">Back Squat</option>
+                <option value="Bench Press">Bench Press</option>
+                <option value="Deadlift">Deadlift</option>
+                <option value="Overhead Press">Overhead Press</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="orm-weight">Weight Lifted (kg)</label>
+              <input type="number" id="orm-weight" min="10" max="450" step="2.5" value="100" required />
+            </div>
+            <div class="form-group">
+              <label for="orm-reps">Reps Completed (1&ndash;12)</label>
+              <input type="number" id="orm-reps" min="1" max="12" value="5" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Calculate 1RM &amp; Zones</button>
+        </form>
+        <div id="calc-1rm-result" class="calc-result" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -297,57 +384,50 @@
 <section id="trainers" class="trainers section">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-tag">Meet The Team</div>
-      <h2 class="section-title">Elite <span class="orange">Trainers</span></h2>
-      <p>Every IRONFORGE trainer is certified, experienced, and deeply committed to your success.</p>
+      <div class="section-tag">Coaching Staff</div>
+      <h2 class="section-title">Meet Your <span class="orange">Coaches</span></h2>
+      <p>Certified strength, combat, mobility, and nutrition specialists on the floor daily.</p>
     </div>
     <div class="trainers-grid">
-      <div class="trainer-card reveal">
+      <article class="trainer-card reveal">
         <div class="trainer-img-wrap">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=350&h=420&fit=crop&crop=face&auto=format&q=80" alt="Trainer Rajan" />
-          <div class="trainer-social">
-            <a href="https://wa.me/917000000001" aria-label="Message trainer Rajan on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
-          </div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=420&h=480&fit=crop&crop=face&auto=format&q=80" alt="Coach Rajan Sharma" width="420" height="480" />
         </div>
         <div class="trainer-info">
           <h3>Rajan Sharma</h3>
-          <p class="trainer-role">Head Coach — Strength &amp; Powerlifting</p>
+          <p class="trainer-role">Head Coach &mdash; Strength &amp; Powerlifting</p>
           <div class="trainer-stats">
             <div><span>8+</span><p>Yrs Exp</p></div>
             <div><span>500+</span><p>Clients</p></div>
-            <div><span>12</span><p>Certs</p></div>
+            <div><span>CSCS</span><p>Certified</p></div>
           </div>
           <div class="trainer-specialties">
-            <span>Powerlifting</span><span>Olympic Lifting</span><span>Sports Conditioning</span>
+            <span>Powerlifting</span><span>Olympic Lifting</span><span>Conditioning</span>
           </div>
+          <button type="button" class="trainer-book-btn" data-action="open-inquiry" data-plan="Elite" data-note="Personal Training with Rajan Sharma">Book with Rajan <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
-      <div class="trainer-card reveal">
+      </article>
+      <article class="trainer-card reveal">
         <div class="trainer-img-wrap">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=350&h=420&fit=crop&crop=face&auto=format&q=80" alt="Trainer Priya" />
-          <div class="trainer-social">
-            <a href="https://wa.me/917000000002" aria-label="Message trainer Priya on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
-          </div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=420&h=480&fit=crop&crop=face&auto=format&q=80" alt="Coach Priya Nair" width="420" height="480" />
         </div>
         <div class="trainer-info">
           <h3>Priya Nair</h3>
-          <p class="trainer-role">Yoga &amp; Wellness Specialist</p>
+          <p class="trainer-role">Mobility &amp; Yoga Specialist</p>
           <div class="trainer-stats">
             <div><span>6+</span><p>Yrs Exp</p></div>
             <div><span>350+</span><p>Clients</p></div>
-            <div><span>9</span><p>Certs</p></div>
+            <div><span>RYT-500</span><p>Certified</p></div>
           </div>
           <div class="trainer-specialties">
-            <span>Yoga</span><span>Meditation</span><span>Flexibility</span>
+            <span>Mobility</span><span>Vinyasa</span><span>Recovery</span>
           </div>
+          <button type="button" class="trainer-book-btn" data-action="open-trial" data-program="Yoga &amp; Mindfulness">Book with Priya <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
-      <div class="trainer-card reveal">
+      </article>
+      <article class="trainer-card reveal">
         <div class="trainer-img-wrap">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=350&h=420&fit=crop&crop=face&auto=format&q=80" alt="Trainer Arjun" />
-          <div class="trainer-social">
-            <a href="https://wa.me/917000000003" aria-label="Message trainer Arjun on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
-          </div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=420&h=480&fit=crop&crop=face&auto=format&q=80" alt="Coach Arjun Mehta" width="420" height="480" />
         </div>
         <div class="trainer-info">
           <h3>Arjun Mehta</h3>
@@ -355,33 +435,32 @@
           <div class="trainer-stats">
             <div><span>10+</span><p>Yrs Exp</p></div>
             <div><span>600+</span><p>Clients</p></div>
-            <div><span>15</span><p>Certs</p></div>
+            <div><span>BFI</span><p>Licensed</p></div>
           </div>
           <div class="trainer-specialties">
             <span>Boxing</span><span>MMA</span><span>Kickboxing</span>
           </div>
+          <button type="button" class="trainer-book-btn" data-action="open-trial" data-program="Boxing &amp; MMA">Book with Arjun <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
-      <div class="trainer-card reveal">
+      </article>
+      <article class="trainer-card reveal">
         <div class="trainer-img-wrap">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1609899537878-48700b88d682?w=350&h=420&fit=crop&crop=face&auto=format&q=80" alt="Trainer Sneha" />
-          <div class="trainer-social">
-            <a href="https://wa.me/917000000004" aria-label="Message trainer Sneha on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
-          </div>
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1609899537878-48700b88d682?w=420&h=480&fit=crop&crop=face&auto=format&q=80" alt="Coach Sneha Kapoor" width="420" height="480" />
         </div>
         <div class="trainer-info">
           <h3>Sneha Kapoor</h3>
-          <p class="trainer-role">Nutrition Coach &amp; Dietitian</p>
+          <p class="trainer-role">Sports Nutritionist &amp; Dietitian</p>
           <div class="trainer-stats">
             <div><span>7+</span><p>Yrs Exp</p></div>
             <div><span>800+</span><p>Clients</p></div>
-            <div><span>11</span><p>Certs</p></div>
+            <div><span>ISSN</span><p>Certified</p></div>
           </div>
           <div class="trainer-specialties">
-            <span>Nutrition</span><span>Weight Loss</span><span>Meal Planning</span>
+            <span>Macro Plans</span><span>Fat Loss</span><span>Sports Fuel</span>
           </div>
+          <button type="button" class="trainer-book-btn" data-action="open-inquiry" data-plan="Champion" data-note="Nutrition Coaching with Sneha Kapoor">Consult Sneha <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-      </div>
+      </article>
     </div>
   </div>
 </section>
@@ -392,31 +471,37 @@
     <div class="section-header reveal">
       <div class="section-tag">Our Space</div>
       <h2 class="section-title">Inside <span class="orange">IRONFORGE</span></h2>
+      <div class="filter-pills" role="group" aria-label="Filter gallery photos">
+        <button type="button" class="filter-pill active" data-gallery-filter="all">All Zones</button>
+        <button type="button" class="filter-pill" data-gallery-filter="strength">Strength</button>
+        <button type="button" class="filter-pill" data-gallery-filter="conditioning">Conditioning</button>
+        <button type="button" class="filter-pill" data-gallery-filter="combat">Combat</button>
+      </div>
     </div>
-    <div class="gallery-grid">
-      <div class="gallery-item large reveal" role="button" tabindex="0" aria-label="Open Gym Floor photo" onclick="openLightbox(this)">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop&crop=center&auto=format&q=80" alt="Gym Floor" />
-        <div class="gallery-overlay"><i class="fas fa-expand"></i><span>Gym Floor</span></div>
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="gallery-item large reveal" data-category="strength" role="button" tabindex="0" aria-label="Open Main Strength Floor photo">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=600&fit=crop&crop=center&auto=format&q=80" alt="Main Strength Floor" />
+        <div class="gallery-overlay"><i class="fas fa-expand" aria-hidden="true"></i><span>Main Strength Floor</span></div>
       </div>
-      <div class="gallery-item reveal" role="button" tabindex="0" aria-label="Open Cardio Zone photo" onclick="openLightbox(this)">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="Cardio Zone" />
-        <div class="gallery-overlay"><i class="fas fa-expand"></i><span>Cardio Zone</span></div>
+      <div class="gallery-item reveal" data-category="conditioning" role="button" tabindex="0" aria-label="Open Cardio and Erg Zone photo">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=500&h=375&fit=crop&crop=center&auto=format&q=80" alt="Cardio and Erg Zone" />
+        <div class="gallery-overlay"><i class="fas fa-expand" aria-hidden="true"></i><span>Cardio &amp; Erg Zone</span></div>
       </div>
-      <div class="gallery-item reveal" role="button" tabindex="0" aria-label="Open Weight Room photo" onclick="openLightbox(this)">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="Weight Room" />
-        <div class="gallery-overlay"><i class="fas fa-expand"></i><span>Weight Room</span></div>
+      <div class="gallery-item reveal" data-category="strength" role="button" tabindex="0" aria-label="Open Free Weights Room photo">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=500&h=375&fit=crop&crop=center&auto=format&q=80" alt="Free Weights Room" />
+        <div class="gallery-overlay"><i class="fas fa-expand" aria-hidden="true"></i><span>Free Weights Room</span></div>
       </div>
-      <div class="gallery-item reveal" role="button" tabindex="0" aria-label="Open Group Classes photo" onclick="openLightbox(this)">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="Fitness Class" />
-        <div class="gallery-overlay"><i class="fas fa-expand"></i><span>Group Classes</span></div>
+      <div class="gallery-item reveal" data-category="conditioning" role="button" tabindex="0" aria-label="Open Group Conditioning Turf photo">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=500&h=375&fit=crop&crop=center&auto=format&q=80" alt="Group Conditioning Turf" />
+        <div class="gallery-overlay"><i class="fas fa-expand" aria-hidden="true"></i><span>Group Conditioning Turf</span></div>
       </div>
-      <div class="gallery-item tall reveal" role="button" tabindex="0" aria-label="Open Boxing Ring photo" onclick="openLightbox(this)">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=400&h=600&fit=crop&crop=center&auto=format&q=80" alt="Boxing" />
-        <div class="gallery-overlay"><i class="fas fa-expand"></i><span>Boxing Ring</span></div>
+      <div class="gallery-item tall reveal" data-category="combat" role="button" tabindex="0" aria-label="Open Boxing Ring and Bags photo">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=500&h=700&fit=crop&crop=center&auto=format&q=80" alt="Boxing Ring and Heavy Bags" />
+        <div class="gallery-overlay"><i class="fas fa-expand" aria-hidden="true"></i><span>Boxing Ring &amp; Bags</span></div>
       </div>
-      <div class="gallery-item reveal" role="button" tabindex="0" aria-label="Open Personal Training photo" onclick="openLightbox(this)">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=400&h=300&fit=crop&crop=center&auto=format&q=80" alt="Training" />
-        <div class="gallery-overlay"><i class="fas fa-expand"></i><span>Personal Training</span></div>
+      <div class="gallery-item reveal" data-category="strength" role="button" tabindex="0" aria-label="Open 1-on-1 Coaching Bay photo">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=500&h=375&fit=crop&crop=center&auto=format&q=80" alt="1-on-1 Coaching Bay" />
+        <div class="gallery-overlay"><i class="fas fa-expand" aria-hidden="true"></i><span>1-on-1 Coaching Bay</span></div>
       </div>
     </div>
   </div>
@@ -426,166 +511,236 @@
 <section id="membership" class="membership section">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-tag">Pricing Plans</div>
-      <h2 class="section-title">Choose Your <span class="orange">Journey</span></h2>
-      <p>No hidden fees. No binding contracts on basic plans. Pure value.</p>
+      <div class="section-tag">Membership Plans</div>
+      <h2 class="section-title">Transparent <span class="orange">Pricing</span></h2>
+      <p>No joining fees. Cancel anytime on monthly plans. Every tier starts with a 7-day free trial.</p>
+      <div class="billing-toggle" role="group" aria-label="Billing cycle">
+        <button type="button" class="billing-btn active" data-billing="monthly">Monthly</button>
+        <button type="button" class="billing-btn" data-billing="quarterly">Quarterly <span>&minus;15%</span></button>
+        <button type="button" class="billing-btn" data-billing="annual">Annual <span>&minus;25%</span></button>
+      </div>
     </div>
     <div class="plans-grid">
-      <div class="plan-card reveal">
+      <article class="plan-card reveal" data-plan="Starter" data-monthly="1499">
         <div class="plan-header">
-          <div class="plan-icon"><i class="fas fa-bolt"></i></div>
+          <div class="plan-tier">Off-Peak &amp; Floor</div>
           <h3>Starter</h3>
-          <div class="plan-price"><span class="currency">₹</span>1,499<span class="period">/mo</span></div>
+          <div class="plan-price"><span class="currency">₹</span><span class="price-val">1,499</span><span class="period">/mo</span></div>
+          <p class="plan-billing-note">Billed monthly</p>
         </div>
         <ul class="plan-features">
-          <li><i class="fas fa-check"></i> Full gym access (6AM–10PM)</li>
-          <li><i class="fas fa-check"></i> Locker room access</li>
-          <li><i class="fas fa-check"></i> 2 Group classes/week</li>
-          <li><i class="fas fa-check"></i> App access</li>
-          <li class="disabled"><i class="fas fa-times"></i> Personal trainer sessions</li>
-          <li class="disabled"><i class="fas fa-times"></i> Recovery suite</li>
-          <li class="disabled"><i class="fas fa-times"></i> Nutrition coaching</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Gym floor access (6 AM &ndash; 10 PM)</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Locker room &amp; showers</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> 2 Group classes per week</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Initial movement screen</li>
+          <li class="disabled"><i class="fas fa-minus" aria-hidden="true"></i> Personal trainer sessions</li>
+          <li class="disabled"><i class="fas fa-minus" aria-hidden="true"></i> Sauna &amp; cold plunge</li>
+          <li class="disabled"><i class="fas fa-minus" aria-hidden="true"></i> Nutrition coaching</li>
         </ul>
-        <button class="plan-btn" onclick="openInquiryModal('Starter')">Get Started</button>
-      </div>
-      <div class="plan-card featured reveal">
+        <button type="button" class="plan-btn" data-action="open-inquiry" data-plan="Starter">Choose Starter</button>
+      </article>
+      <article class="plan-card featured reveal" data-plan="Elite" data-monthly="2999">
         <div class="plan-badge">Most Popular</div>
         <div class="plan-header">
-          <div class="plan-icon"><i class="fas fa-fire"></i></div>
+          <div class="plan-tier">Full Access + Recovery</div>
           <h3>Elite</h3>
-          <div class="plan-price"><span class="currency">₹</span>2,999<span class="period">/mo</span></div>
+          <div class="plan-price"><span class="currency">₹</span><span class="price-val">2,999</span><span class="period">/mo</span></div>
+          <p class="plan-billing-note">Billed monthly</p>
         </div>
         <ul class="plan-features">
-          <li><i class="fas fa-check"></i> Full gym access (24/7)</li>
-          <li><i class="fas fa-check"></i> Premium locker + towel</li>
-          <li><i class="fas fa-check"></i> Unlimited group classes</li>
-          <li><i class="fas fa-check"></i> 4 PT sessions/month</li>
-          <li><i class="fas fa-check"></i> Recovery suite access</li>
-          <li><i class="fas fa-check"></i> App + progress dashboard</li>
-          <li class="disabled"><i class="fas fa-times"></i> Nutrition coaching</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> 24/7 Keycard gym access</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Dedicated locker + fresh towel</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Unlimited group classes</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> 4 Personal training sessions/mo</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Full sauna &amp; cold plunge access</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Bi-weekly progress check-ins</li>
+          <li class="disabled"><i class="fas fa-minus" aria-hidden="true"></i> 1-on-1 dietitian coaching</li>
         </ul>
-        <button class="plan-btn featured-btn" onclick="openInquiryModal('Elite')">Get Elite</button>
-      </div>
-      <div class="plan-card reveal">
+        <button type="button" class="plan-btn featured-btn" data-action="open-inquiry" data-plan="Elite">Choose Elite</button>
+      </article>
+      <article class="plan-card reveal" data-plan="Champion" data-monthly="4999">
         <div class="plan-header">
-          <div class="plan-icon"><i class="fas fa-crown"></i></div>
+          <div class="plan-tier">All-Inclusive Coaching</div>
           <h3>Champion</h3>
-          <div class="plan-price"><span class="currency">₹</span>4,999<span class="period">/mo</span></div>
+          <div class="plan-price"><span class="currency">₹</span><span class="price-val">4,999</span><span class="period">/mo</span></div>
+          <p class="plan-billing-note">Billed monthly</p>
         </div>
         <ul class="plan-features">
-          <li><i class="fas fa-check"></i> Unlimited 24/7 access</li>
-          <li><i class="fas fa-check"></i> Private locker + towel</li>
-          <li><i class="fas fa-check"></i> Unlimited everything</li>
-          <li><i class="fas fa-check"></i> 8 PT sessions/month</li>
-          <li><i class="fas fa-check"></i> Full recovery suite</li>
-          <li><i class="fas fa-check"></i> Monthly nutrition plan</li>
-          <li><i class="fas fa-check"></i> Guest passes (2/month)</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Unlimited 24/7 access</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Private locker + laundry service</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Unlimited classes &amp; open ring</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> 8 Personal training sessions/mo</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Full recovery suite + compression</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> Custom monthly nutrition plan</li>
+          <li><i class="fas fa-check" aria-hidden="true"></i> 2 Guest passes per month</li>
         </ul>
-        <button class="plan-btn" onclick="openInquiryModal('Champion')">Go Champion</button>
-      </div>
+        <button type="button" class="plan-btn" data-action="open-inquiry" data-plan="Champion">Choose Champion</button>
+      </article>
     </div>
     <div class="membership-note reveal">
-      <i class="fas fa-info-circle"></i>
-      <p>All plans come with a <strong>7-day free trial</strong>. No credit card required. Cancel anytime on Starter &amp; Elite plans.</p>
+      <i class="fas fa-shield-alt" aria-hidden="true"></i>
+      <p><strong>7-Day Free Trial:</strong> Train for a full week before committing. Pause your membership up to 30 days/year when traveling.</p>
     </div>
   </div>
 </section>
 
-<!-- ========== TRANSFORMATION ========== -->
+<!-- ========== TESTIMONIALS ========== -->
 <section class="transformation section">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-tag">Success Stories</div>
-      <h2 class="section-title">Real People. <span class="orange">Real Results.</span></h2>
+      <div class="section-tag">Member Results</div>
+      <h2 class="section-title">Member <span class="orange">Stories</span></h2>
     </div>
     <div class="testimonials-grid">
-      <div class="testimonial-card reveal">
-        <div class="testimonial-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-        <p>"Lost 18kg in 5 months. The combination of trainer support and nutrition coaching is unmatched. IRONFORGE literally changed my life!"</p>
-        <div class="testimonial-author">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&h=60&fit=crop&crop=face&auto=format&q=80" alt="Vikram" />
-          <div><strong>Vikram Patel</strong><span>Lost 18kg | 5 months</span></div>
-        </div>
-      </div>
-      <div class="testimonial-card reveal">
-        <div class="testimonial-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-        <p>"The boxing classes are insane! Coach Arjun pushes you to limits you didn't know you had. I'm the fittest I've ever been at 42!"</p>
-        <div class="testimonial-author">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=60&h=60&fit=crop&crop=face&auto=format&q=80" alt="Meera" />
-          <div><strong>Meera Singh</strong><span>42 years old | Boxing champion</span></div>
-        </div>
-      </div>
-      <div class="testimonial-card reveal">
-        <div class="testimonial-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-        <p>"The AI workout planner is a game-changer. Every session is perfectly calibrated for my goals. Gained 8kg of muscle in 4 months."</p>
-        <div class="testimonial-author">
-          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=60&h=60&fit=crop&crop=face&auto=format&q=80" alt="Rahul" />
-          <div><strong>Rahul Kumar</strong><span>Gained 8kg muscle | 4 months</span></div>
-        </div>
-      </div>
+      <blockquote class="testimonial-card reveal">
+        <div class="testimonial-rating" aria-label="5 out of 5 stars"><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i></div>
+        <p>"Down 18kg in 5 months without crash dieting. Having Sneha adjust my macros every two weeks while Rajan ran my barbell block made all the difference."</p>
+        <footer class="testimonial-author">
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=96&h=96&fit=crop&crop=face&auto=format&q=80" alt="Vikram Patel" width="48" height="48" />
+          <div><strong>Vikram Patel</strong><span>Lost 18kg in 5 months</span></div>
+        </footer>
+      </blockquote>
+      <blockquote class="testimonial-card reveal">
+        <div class="testimonial-rating" aria-label="5 out of 5 stars"><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i></div>
+        <p>"Coach Arjun's evening boxing sessions are technical and structured. At 42, my resting heart rate and shoulder mobility are better than they were in my twenties."</p>
+        <footer class="testimonial-author">
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=96&h=96&fit=crop&crop=face&auto=format&q=80" alt="Meera Singh" width="48" height="48" />
+          <div><strong>Meera Singh</strong><span>Boxing &amp; Conditioning Member</span></div>
+        </footer>
+      </blockquote>
+      <blockquote class="testimonial-card reveal">
+        <div class="testimonial-rating" aria-label="5 out of 5 stars"><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i></div>
+        <p>"No waiting for squat racks even at 7 PM. I added 35kg to my deadlift total and put on 8kg of lean mass over two 12-week strength blocks."</p>
+        <footer class="testimonial-author">
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=96&h=96&fit=crop&crop=face&auto=format&q=80" alt="Rahul Kumar" width="48" height="48" />
+          <div><strong>Rahul Kumar</strong><span>Strength &amp; Hypertrophy Member</span></div>
+        </footer>
+      </blockquote>
     </div>
   </div>
 </section>
 
 <!-- ========== SCHEDULE / TIMETABLE ========== -->
-<section class="schedule section">
+<section id="schedule" class="schedule section">
   <div class="container">
     <div class="section-header reveal">
       <div class="section-tag">Class Schedule</div>
       <h2 class="section-title">Weekly <span class="orange">Timetable</span></h2>
+      <p>Click any class slot below to book a free trial directly for that session.</p>
+      <div class="filter-pills" role="group" aria-label="Filter class schedule">
+        <button type="button" class="filter-pill active" data-schedule-filter="all">All Classes</button>
+        <button type="button" class="filter-pill" data-schedule-filter="strength">Strength</button>
+        <button type="button" class="filter-pill" data-schedule-filter="hiit">HIIT Blast</button>
+        <button type="button" class="filter-pill" data-schedule-filter="yoga">Yoga &amp; Mobility</button>
+        <button type="button" class="filter-pill" data-schedule-filter="boxing">Boxing &amp; MMA</button>
+      </div>
     </div>
     <div class="schedule-table-wrap reveal">
       <table class="schedule-table">
         <thead>
           <tr>
-            <th>Time</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th><th>Saturday</th>
+            <th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td class="time-cell">6:00 AM</td>
-            <td><div class="class-slot strength">Strength</div></td>
-            <td><div class="class-slot hiit">HIIT Blast</div></td>
-            <td><div class="class-slot strength">Strength</div></td>
-            <td><div class="class-slot yoga">Yoga Flow</div></td>
-            <td><div class="class-slot strength">Strength</div></td>
-            <td><div class="class-slot hiit">HIIT Blast</div></td>
+            <td><button type="button" class="class-slot strength" data-type="strength" data-action="open-trial" data-program="Powerlifting &amp; Strength" data-time="6:00 AM">Strength<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot hiit" data-type="hiit" data-action="open-trial" data-program="HIIT Blast" data-time="6:00 AM">HIIT Blast<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot strength" data-type="strength" data-action="open-trial" data-program="Powerlifting &amp; Strength" data-time="6:00 AM">Strength<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot yoga" data-type="yoga" data-action="open-trial" data-program="Yoga &amp; Mindfulness" data-time="6:00 AM">Mobility<small>Priya</small></button></td>
+            <td><button type="button" class="class-slot strength" data-type="strength" data-action="open-trial" data-program="Powerlifting &amp; Strength" data-time="6:00 AM">Strength<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot hiit" data-type="hiit" data-action="open-trial" data-program="HIIT Blast" data-time="6:00 AM">HIIT Blast<small>Arjun</small></button></td>
+            <td><span class="class-slot open-gym" data-type="all">Open Gym<small>6 AM&ndash;12 PM</small></span></td>
           </tr>
           <tr>
             <td class="time-cell">9:00 AM</td>
-            <td><div class="class-slot yoga">Yoga Flow</div></td>
-            <td><div class="class-slot boxing">Boxing</div></td>
-            <td><div class="class-slot yoga">Yoga Flow</div></td>
-            <td><div class="class-slot hiit">HIIT Blast</div></td>
-            <td><div class="class-slot yoga">Yoga Flow</div></td>
-            <td><div class="class-slot boxing">Boxing</div></td>
+            <td><button type="button" class="class-slot yoga" data-type="yoga" data-action="open-trial" data-program="Yoga &amp; Mindfulness" data-time="9:00 AM">Yoga Flow<small>Priya</small></button></td>
+            <td><button type="button" class="class-slot boxing" data-type="boxing" data-action="open-trial" data-program="Boxing &amp; MMA" data-time="9:00 AM">Boxing<small>Arjun</small></button></td>
+            <td><button type="button" class="class-slot yoga" data-type="yoga" data-action="open-trial" data-program="Yoga &amp; Mindfulness" data-time="9:00 AM">Yoga Flow<small>Priya</small></button></td>
+            <td><button type="button" class="class-slot hiit" data-type="hiit" data-action="open-trial" data-program="HIIT Blast" data-time="9:00 AM">HIIT Blast<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot yoga" data-type="yoga" data-action="open-trial" data-program="Yoga &amp; Mindfulness" data-time="9:00 AM">Yoga Flow<small>Priya</small></button></td>
+            <td><button type="button" class="class-slot boxing" data-type="boxing" data-action="open-trial" data-program="Boxing &amp; MMA" data-time="9:00 AM">Boxing<small>Arjun</small></button></td>
+            <td><button type="button" class="class-slot yoga" data-type="yoga" data-action="open-trial" data-program="Yoga &amp; Mindfulness" data-time="9:00 AM">Recovery<small>Priya</small></button></td>
           </tr>
           <tr>
             <td class="time-cell">6:00 PM</td>
-            <td><div class="class-slot boxing">Boxing</div></td>
-            <td><div class="class-slot strength">Strength</div></td>
-            <td><div class="class-slot hiit">HIIT Blast</div></td>
-            <td><div class="class-slot boxing">Boxing</div></td>
-            <td><div class="class-slot hiit">HIIT Blast</div></td>
-            <td><div class="class-slot strength">Strength</div></td>
+            <td><button type="button" class="class-slot boxing" data-type="boxing" data-action="open-trial" data-program="Boxing &amp; MMA" data-time="6:00 PM">Boxing<small>Arjun</small></button></td>
+            <td><button type="button" class="class-slot strength" data-type="strength" data-action="open-trial" data-program="Powerlifting &amp; Strength" data-time="6:00 PM">Strength<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot hiit" data-type="hiit" data-action="open-trial" data-program="HIIT Blast" data-time="6:00 PM">HIIT Blast<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot boxing" data-type="boxing" data-action="open-trial" data-program="Boxing &amp; MMA" data-time="6:00 PM">Boxing<small>Arjun</small></button></td>
+            <td><button type="button" class="class-slot hiit" data-type="hiit" data-action="open-trial" data-program="HIIT Blast" data-time="6:00 PM">HIIT Blast<small>Arjun</small></button></td>
+            <td><button type="button" class="class-slot strength" data-type="strength" data-action="open-trial" data-program="Powerlifting &amp; Strength" data-time="6:00 PM">Strength<small>Rajan</small></button></td>
+            <td><span class="class-slot open-gym" data-type="all">Sauna &amp; Plunge<small>Recovery</small></span></td>
           </tr>
           <tr>
             <td class="time-cell">8:00 PM</td>
-            <td><div class="class-slot hiit">HIIT Blast</div></td>
-            <td><div class="class-slot yoga">Yoga Flow</div></td>
-            <td><div class="class-slot boxing">Boxing</div></td>
-            <td><div class="class-slot strength">Strength</div></td>
-            <td><div class="class-slot yoga">Yoga Flow</div></td>
-            <td><div class="class-slot yoga">Recovery</div></td>
+            <td><button type="button" class="class-slot hiit" data-type="hiit" data-action="open-trial" data-program="HIIT Blast" data-time="8:00 PM">HIIT Blast<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot yoga" data-type="yoga" data-action="open-trial" data-program="Yoga &amp; Mindfulness" data-time="8:00 PM">Mobility<small>Priya</small></button></td>
+            <td><button type="button" class="class-slot boxing" data-type="boxing" data-action="open-trial" data-program="Boxing &amp; MMA" data-time="8:00 PM">Boxing<small>Arjun</small></button></td>
+            <td><button type="button" class="class-slot strength" data-type="strength" data-action="open-trial" data-program="Powerlifting &amp; Strength" data-time="8:00 PM">Strength<small>Rajan</small></button></td>
+            <td><button type="button" class="class-slot yoga" data-type="yoga" data-action="open-trial" data-program="Yoga &amp; Mindfulness" data-time="8:00 PM">Yoga Flow<small>Priya</small></button></td>
+            <td><button type="button" class="class-slot yoga" data-type="yoga" data-action="open-trial" data-program="Yoga &amp; Mindfulness" data-time="8:00 PM">Recovery<small>Priya</small></button></td>
+            <td><span class="class-slot open-gym" data-type="all">Closed 10 PM<small>Rest Day</small></span></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <div class="schedule-legend reveal">
-      <span><div class="leg strength"></div>Strength</span>
-      <span><div class="leg hiit"></div>HIIT</span>
-      <span><div class="leg yoga"></div>Yoga</span>
-      <span><div class="leg boxing"></div>Boxing</span>
+  </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section id="faq" class="faq section">
+  <div class="container faq-container">
+    <div class="section-header reveal">
+      <div class="section-tag">FAQ</div>
+      <h2 class="section-title">Common <span class="orange">Questions</span></h2>
+    </div>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button type="button" class="faq-question" aria-expanded="false">
+          <span>What is included in the 7-day free trial?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>You get full floor access during staffed hours, two coached group classes of your choice, and a 20-minute movement &amp; goal assessment with a coach. No payment card is required.</p>
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question" aria-expanded="false">
+          <span>I'm a complete beginner &mdash; where do I start?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Every new member receives an onboarding session covering barbell basics, machine setup, and a starter 4-week plan. Our coaches scale all group workouts to your current fitness level.</p>
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question" aria-expanded="false">
+          <span>Can I freeze or cancel my membership?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Monthly memberships can be cancelled anytime before your next billing date. All active members can freeze their plan for up to 30 days per year at no extra cost.</p>
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-question" aria-expanded="false">
+          <span>Do you have parking, showers, and lockers?</span>
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Yes. Basement two-wheeler and car parking is validated for 2 hours. Changing rooms include rain showers, hair dryers, and digital lockers; Elite and Champion plans include fresh towel service.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -595,287 +750,85 @@
   <div class="container">
     <div class="contact-grid">
       <div class="contact-info reveal">
-        <div class="section-tag">Contact Us</div>
-        <h2 class="section-title">Let's Start Your <span class="orange">Journey</span></h2>
+        <div class="section-tag">Visit Us</div>
+        <h2 class="section-title">Visit <span class="orange">IRONFORGE</span></h2>
+        <p class="contact-lead">Drop in for a facility tour, ask about corporate wellness, or message us directly on WhatsApp.</p>
         <div class="contact-details">
           <div class="contact-item">
-            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
-            <div><strong>Address</strong><p>Plot 42, Fitness District, Bandra West, Mumbai – 400050</p></div>
+            <div class="contact-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+            <div>
+              <strong>Address</strong>
+              <p id="gym-address">Plot 42, Fitness District, Bandra West, Mumbai &ndash; 400050</p>
+              <button type="button" class="copy-address-btn" data-action="copy-address"><i class="fas fa-copy" aria-hidden="true"></i> Copy address</button>
+            </div>
           </div>
           <div class="contact-item">
-            <div class="contact-icon"><i class="fas fa-phone"></i></div>
+            <div class="contact-icon"><i class="fas fa-phone" aria-hidden="true"></i></div>
             <div><strong>Phone</strong><p><a data-config="phone" href="tel:+919876543210">+91 98765 43210</a></p></div>
           </div>
           <div class="contact-item">
-            <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+            <div class="contact-icon"><i class="fas fa-envelope" aria-hidden="true"></i></div>
             <div><strong>Email</strong><p><a data-config="email" href="mailto:hello@ironforge.in">hello@ironforge.in</a></p></div>
           </div>
           <div class="contact-item">
-            <div class="contact-icon"><i class="fas fa-clock"></i></div>
-            <div><strong>Hours</strong><p>Mon–Fri: 5AM–11PM | Sat–Sun: 6AM–10PM</p></div>
+            <div class="contact-icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+            <div><strong>Hours</strong><p>Mon&ndash;Fri: 5 AM &ndash; 11 PM &middot; Sat&ndash;Sun: 6 AM &ndash; 10 PM</p></div>
           </div>
         </div>
-        <button class="btn-whatsapp" onclick="openWhatsApp()">
-          <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+        <button type="button" class="btn-whatsapp" data-action="open-whatsapp">
+          <i class="fab fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
         </button>
       </div>
       <div class="contact-form-wrap reveal">
-        <form class="contact-form" onsubmit="submitInquiry(event)">
+        <form id="contact-form" class="contact-form">
           <h3>Send Us a Message</h3>
           <div class="form-row">
             <div class="form-group">
-              <input type="text" id="cf-name" placeholder="Your Name" required />
-              <label>Full Name</label>
+              <label for="cf-name">Full Name</label>
+              <input type="text" id="cf-name" placeholder="e.g. Aarav Sharma" required />
             </div>
             <div class="form-group">
-              <input type="tel" id="cf-phone" placeholder="Phone Number" required />
-              <label>Phone</label>
+              <label for="cf-phone">Phone Number</label>
+              <input type="tel" id="cf-phone" placeholder="e.g. +91 98765 43210" required />
             </div>
           </div>
           <div class="form-group">
-            <input type="email" id="cf-email" placeholder="Email Address" />
-            <label>Email (Optional)</label>
+            <label for="cf-email">Email (Optional)</label>
+            <input type="email" id="cf-email" placeholder="you@example.com" />
           </div>
           <div class="form-group">
+            <label for="cf-interest">Topic</label>
             <select id="cf-interest">
-              <option value="">Select Interest</option>
+              <option value="">Select a topic</option>
               <option>Membership Inquiry</option>
               <option>Personal Training</option>
               <option>Group Classes</option>
               <option>Nutrition Coaching</option>
               <option>Corporate Wellness</option>
             </select>
-            <label>I'm interested in...</label>
           </div>
           <div class="form-group">
-            <textarea id="cf-message" placeholder="Your message..." rows="4"></textarea>
-            <label>Message</label>
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" placeholder="Tell us your goals or preferred time to visit..." rows="4"></textarea>
           </div>
-          <button type="submit" class="btn-primary full-width"><i class="fas fa-paper-plane"></i> Send Message</button>
-          <button type="button" class="btn-whatsapp full-width" onclick="contactHandoffFromForm()"><i class="fab fa-whatsapp"></i> Or send this message via WhatsApp</button>
+          <button type="submit" class="btn-primary full-width">Save Message <i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+          <button type="button" class="btn-whatsapp full-width" data-action="wa-contact"><i class="fab fa-whatsapp" aria-hidden="true"></i> Send directly via WhatsApp</button>
+          <p class="form-privacy-note">Messages saved here stay in your browser's local storage; use WhatsApp to send directly to our front desk.</p>
         </form>
       </div>
     </div>
   </div>
 </section>
 
-</main>
-
-<!-- ========== FOOTER ========== -->
-<footer class="footer">
-  <div class="footer-top">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a class="nav-logo" href="#home" aria-label="IRONFORGE Gym home"><span class="logo-iron">IRON</span><span class="logo-forge">FORGE</span></a>
-          <p>Forge your strongest self. Join the community that pushes limits and transforms lives every single day.</p>
-          <div class="footer-social">
-          </div>
-        </div>
-        <div class="footer-links">
-          <h4>Quick Links</h4>
-          <ul>
-            <li><a href="#home">Home</a></li>
-            <li><a href="#about">About Us</a></li>
-            <li><a href="#programs">Programs</a></li>
-            <li><a href="#trainers">Trainers</a></li>
-            <li><a href="#membership">Membership</a></li>
-          </ul>
-        </div>
-        <div class="footer-links">
-          <h4>Services</h4>
-          <ul>
-            <li><a href="#programs">Personal Training</a></li>
-            <li><a href="#about">Nutrition Coaching</a></li>
-            <li><a href="#programs">Group Classes</a></li>
-            <li><a href="#contact">Online Coaching</a></li>
-            <li><a href="#contact">Corporate Wellness</a></li>
-          </ul>
-        </div>
-        <div class="footer-newsletter">
-          <h4>Newsletter</h4>
-          <p>Get free fitness tips and exclusive offers.</p>
-          <p class="newsletter-note">Questions? <a href="#contact">Contact our team</a>.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <div class="container">
-      <p>© <span id="copyright-year"></span> IRONFORGE GYM. All rights reserved.</p>
-      <p><a href="#contact">Contact</a> | <button type="button" class="footer-admin-link" onclick="openAdminPanel()">Admin</button> | <button type="button" class="footer-admin-link" onclick="openMemberLoginModal()">Member Login</button></p>
-    </div>
-  </div>
-</footer>
-
-<!-- ========== WHATSAPP FLOAT ========== -->
-<button class="whatsapp-float" onclick="openWhatsApp()" title="Chat on WhatsApp" aria-label="Chat with IRONFORGE on WhatsApp">
-  <i class="fab fa-whatsapp"></i>
-  <div class="whatsapp-tooltip">Chat with us!</div>
-</button>
-
-<!-- ========== BACK TO TOP ========== -->
-<button class="back-top" id="backTop" aria-label="Back to top" onclick="scrollToTop()">
-  <i class="fas fa-chevron-up"></i>
-</button>
-
-<!-- ========== TRIAL MODAL ========== -->
-<div id="trialModal" class="modal-overlay" onclick="closeModal('trialModal')">
-  <div class="modal" onclick="event.stopPropagation()">
-    <button class="modal-close" aria-label="Close trial booking" onclick="closeModal('trialModal')"><i class="fas fa-times" aria-hidden="true"></i></button>
-    <div class="modal-header">
-      <div class="modal-icon"><i class="fas fa-calendar-check"></i></div>
-      <h2 id="trialModalTitle">Book Your FREE Trial Class</h2>
-      <p>Experience IRONFORGE for free. No strings attached.</p>
-    </div>
-    <form class="modal-form" onsubmit="submitTrial(event)">
-      <div class="form-row">
-        <div class="form-group"><input type="text" id="trial-name" placeholder="Full Name" required /><label>Full Name</label></div>
-        <div class="form-group"><input type="tel" id="trial-phone" placeholder="Phone Number" required /><label>Phone</label></div>
-      </div>
-      <div class="form-group"><input type="email" id="trial-email" placeholder="Email Address" /><label>Email</label></div>
-      <div class="form-group">
-        <select id="trial-class">
-          <option value="">Choose Class Type</option>
-          <option>Powerlifting &amp; Strength</option>
-          <option>HIIT Blast</option>
-          <option>Yoga &amp; Mindfulness</option>
-          <option>Boxing &amp; MMA</option>
-          <option>CrossFit X</option>
-          <option>Body Transformation</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <div class="form-group"><input type="date" id="trial-date" /><label>Preferred Date</label></div>
-        <div class="form-group">
-          <select id="trial-time">
-            <option>6:00 AM</option><option>9:00 AM</option><option>6:00 PM</option><option>8:00 PM</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group"><textarea id="trial-note" placeholder="Any special requirements or health conditions?" rows="3"></textarea></div>
-      <button type="submit" class="btn-primary full-width"><i class="fas fa-fire"></i> Book My Free Trial</button>
-      <button type="button" class="btn-whatsapp full-width" onclick="trialHandoffFromForm()"><i class="fab fa-whatsapp"></i> Or send this booking via WhatsApp</button>
-    </form>
-  </div>
-</div>
-
-<!-- ========== INQUIRY MODAL ========== -->
-<div id="inquiryModal" class="modal-overlay" onclick="closeModal('inquiryModal')">
-  <div class="modal" onclick="event.stopPropagation()">
-    <button class="modal-close" aria-label="Close membership inquiry" onclick="closeModal('inquiryModal')"><i class="fas fa-times" aria-hidden="true"></i></button>
-    <div class="modal-header">
-      <div class="modal-icon"><i class="fas fa-id-card"></i></div>
-      <h2 id="inquiryModalTitle">Membership Inquiry</h2>
-      <p>Tell us about yourself — we'll reach out within 2 hours.</p>
-    </div>
-    <form class="modal-form" onsubmit="submitMembership(event)">
-      <div class="form-row">
-        <div class="form-group"><input type="text" id="inq-name" placeholder="Full Name" required /><label>Full Name</label></div>
-        <div class="form-group"><input type="tel" id="inq-phone" placeholder="Phone Number" required /><label>Phone</label></div>
-      </div>
-      <div class="form-group"><input type="email" id="inq-email" placeholder="Email Address" /><label>Email</label></div>
-      <div class="form-group">
-        <select id="inq-plan"><option value="">Select Plan</option><option>Starter</option><option>Elite</option><option>Champion</option></select>
-        <label>Interested Plan</label>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <select id="inq-goal"><option value="">Fitness Goal</option><option>Weight Loss</option><option>Muscle Gain</option><option>Endurance</option><option>General Fitness</option><option>Sports Performance</option></select>
-        </div>
-        <div class="form-group">
-          <select id="inq-experience"><option value="">Experience Level</option><option>Complete Beginner</option><option>Some Experience</option><option>Intermediate</option><option>Advanced</option></select>
-        </div>
-      </div>
-      <div class="form-group"><textarea id="inq-note" placeholder="Any questions or special requirements?" rows="3"></textarea></div>
-      <button type="submit" class="btn-primary full-width"><i class="fas fa-paper-plane"></i> Submit Inquiry</button>
-      <button type="button" class="btn-whatsapp full-width" onclick="inquiryHandoffFromForm()"><i class="fab fa-whatsapp"></i> Or send this inquiry via WhatsApp</button>
-    </form>
-  </div>
-</div>
-
-<!-- ========== MEMBER AUTH MODAL ========== -->
-<div id="authModal" class="modal-overlay" onclick="closeModal('authModal')">
-  <div class="modal auth-modal" onclick="event.stopPropagation()">
-    <button class="modal-close" aria-label="Close member account" onclick="closeModal('authModal')"><i class="fas fa-times" aria-hidden="true"></i></button>
-    <div class="modal-header">
-      <div class="modal-icon"><i class="fas fa-user-circle"></i></div>
-      <h2 id="authModalTitle">Member Login</h2>
-      <p>Track your membership, upcoming payments, and reminders in one place.</p>
-    </div>
-
-    <div class="member-auth-tabs" role="tablist" aria-label="Member account options">
-      <button class="member-auth-tab active" id="member-login-tab" type="button" role="tab" aria-selected="true" aria-controls="member-login-panel" onclick="toggleMemberAuth('login')">Login</button>
-      <button class="member-auth-tab" id="member-register-tab" type="button" role="tab" aria-selected="false" aria-controls="member-register-panel" onclick="toggleMemberAuth('register')">Create Account</button>
-    </div>
-
-    <div id="member-login-panel" class="member-auth-panel" role="tabpanel" aria-labelledby="member-login-tab" tabindex="0">
-      <form class="modal-form" onsubmit="handleMemberLogin(event)">
-        <div class="form-group">
-          <input type="email" id="member-email" placeholder="Email address" required />
-          <label>Email</label>
-        </div>
-        <div class="form-group">
-          <input type="tel" id="member-phone" placeholder="Phone number" required />
-          <label>Phone</label>
-        </div>
-        <div class="form-group">
-          <input type="password" id="member-password" placeholder="Password" required />
-          <label>Password</label>
-        </div>
-        <button type="submit" class="btn-primary full-width"><i class="fas fa-sign-in-alt"></i> Login to Member Portal</button>
-      </form>
-      <div class="member-demo-box">
-        <strong>Demo account:</strong>
-        <span>Email: member@ironforge.in</span>
-        <span>Password: ironforge123</span>
-      </div>
-    </div>
-
-    <div id="member-register-panel" class="member-auth-panel" role="tabpanel" aria-labelledby="member-register-tab" tabindex="0" style="display:none;">
-      <form id="member-register-form" class="modal-form" onsubmit="handleMemberRegister(event)">
-        <div class="form-group">
-          <input type="text" id="new-member-name" placeholder="Full name" required />
-          <label>Name</label>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <input type="email" id="new-member-email" placeholder="Email" required />
-            <label>Email</label>
-          </div>
-          <div class="form-group">
-            <input type="tel" id="new-member-phone" placeholder="Phone" required />
-            <label>Phone</label>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <select id="new-member-plan">
-              <option value="Starter">Starter</option>
-              <option value="Elite" selected>Elite</option>
-              <option value="Champion">Champion</option>
-            </select>
-            <label>Membership Plan</label>
-          </div>
-          <div class="form-group">
-            <input type="password" id="new-member-password" placeholder="Create password" required />
-            <label>Password</label>
-          </div>
-        </div>
-        <button type="submit" class="btn-primary full-width"><i class="fas fa-user-plus"></i> Create Member Account</button>
-      </form>
-    </div>
-  </div>
-</div>
-
-<div id="memberDashboard" class="member-dashboard-shell" style="display:none;">
+<!-- ========== MEMBER DASHBOARD (shown when logged in) ========== -->
+<div id="memberDashboard" class="member-dashboard-shell" hidden>
   <div class="container member-dashboard-wrap">
     <div class="member-dashboard-header">
       <div>
         <div class="section-tag">Member Portal</div>
         <h2>Welcome back, <span id="member-name">Member</span></h2>
       </div>
-      <button type="button" class="btn-secondary" onclick="logoutMember()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      <button type="button" class="btn-secondary" data-action="member-logout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Logout</button>
     </div>
 
     <div class="member-summary-grid">
@@ -889,7 +842,7 @@
       </div>
       <div class="member-summary-card">
         <span class="member-card-label">Next Payment</span>
-        <strong id="member-next-due">—</strong>
+        <strong id="member-next-due">&mdash;</strong>
       </div>
       <div class="member-summary-card">
         <span class="member-card-label">Amount Due</span>
@@ -899,9 +852,22 @@
 
     <div class="member-content-grid">
       <div class="member-panel">
-        <h3>Payment Overview</h3>
+        <h3>Payment &amp; Plan</h3>
         <p id="member-balance">Your membership is active.</p>
-        <button type="button" class="btn-primary full-width" onclick="markMemberPaid(getCurrentMember()?.id)"><i class="fas fa-wallet"></i> Mark as paid</button>
+        <div class="member-panel-actions">
+          <button type="button" class="btn-primary full-width" data-action="member-pay-self"><i class="fas fa-wallet" aria-hidden="true"></i> Mark as paid</button>
+          <div class="member-plan-switch">
+            <label for="member-plan-select">Switch Plan</label>
+            <div class="plan-switch-row">
+              <select id="member-plan-select">
+                <option value="Starter">Starter (₹1,499/mo)</option>
+                <option value="Elite">Elite (₹2,999/mo)</option>
+                <option value="Champion">Champion (₹4,999/mo)</option>
+              </select>
+              <button type="button" class="btn-secondary" data-action="member-switch-plan">Update</button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="member-panel">
         <h3>Notifications</h3>
@@ -911,78 +877,311 @@
   </div>
 </div>
 
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="nav-logo" href="#home" aria-label="IRONFORGE Gym home"><span class="logo-iron">IRON</span><span class="logo-forge">FORGE</span></a>
+          <p>Strength, conditioning, combat sports, and recovery in Bandra West, Mumbai.</p>
+          <div class="footer-social">
+            <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" aria-label="IRONFORGE on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+            <a href="mailto:hello@ironforge.in" aria-label="Email IRONFORGE"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+            <a href="tel:+919876543210" aria-label="Call IRONFORGE"><i class="fas fa-phone" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Navigate</h4>
+          <ul>
+            <li><a href="#about">Facility</a></li>
+            <li><a href="#programs">Programs</a></li>
+            <li><a href="#schedule">Class Schedule</a></li>
+            <li><a href="#trainers">Coaches</a></li>
+            <li><a href="#membership">Membership Plans</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Tools &amp; Info</h4>
+          <ul>
+            <li><a href="#calculator">Macro &amp; 1RM Calculator</a></li>
+            <li><a href="#gallery">Photo Gallery</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Location &amp; Hours</a></li>
+          </ul>
+        </div>
+        <div class="footer-newsletter">
+          <h4>Hours</h4>
+          <p>Monday &ndash; Friday: 5:00 AM &ndash; 11:00 PM</p>
+          <p>Saturday &ndash; Sunday: 6:00 AM &ndash; 10:00 PM</p>
+          <p class="newsletter-note">Need help? <a href="#contact">Message our team</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">
+      <p>&copy; <span id="copyright-year"></span> IRONFORGE GYM. All rights reserved.</p>
+      <p>
+        <a href="#contact">Contact</a> |
+        <button type="button" class="footer-admin-link" data-action="open-admin">Staff Admin</button> |
+        <button type="button" class="footer-admin-link" data-action="open-member">Member Portal</button>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- ========== WHATSAPP FLOAT ========== -->
+<button type="button" class="whatsapp-float" data-action="open-whatsapp" title="Chat on WhatsApp" aria-label="Chat with IRONFORGE on WhatsApp">
+  <i class="fab fa-whatsapp" aria-hidden="true"></i>
+  <span class="whatsapp-tooltip">Chat with us</span>
+</button>
+
+<!-- ========== BACK TO TOP ========== -->
+<button type="button" class="back-top" id="backTop" aria-label="Back to top" data-action="scroll-top">
+  <i class="fas fa-chevron-up" aria-hidden="true"></i>
+</button>
+
+<!-- ========== TRIAL MODAL ========== -->
+<div id="trialModal" class="modal-overlay" data-close-modal="trialModal">
+  <div class="modal" data-stop-propagation="true">
+    <button type="button" class="modal-close" aria-label="Close trial booking" data-close-modal="trialModal"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <div class="modal-header">
+      <div class="modal-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></div>
+      <h2 id="trialModalTitle">Book Your 7-Day Free Trial</h2>
+      <p>Pick a program and time slot. No card required.</p>
+    </div>
+    <form id="trial-form" class="modal-form">
+      <div class="form-row">
+        <div class="form-group"><label for="trial-name">Full Name</label><input type="text" id="trial-name" placeholder="Your full name" required /></div>
+        <div class="form-group"><label for="trial-phone">Phone</label><input type="tel" id="trial-phone" placeholder="+91 98765 43210" required /></div>
+      </div>
+      <div class="form-group"><label for="trial-email">Email (Optional)</label><input type="email" id="trial-email" placeholder="you@example.com" /></div>
+      <div class="form-group">
+        <label for="trial-class">Program / Class</label>
+        <select id="trial-class">
+          <option value="">Choose Class Type</option>
+          <option>Powerlifting &amp; Strength</option>
+          <option>HIIT Blast</option>
+          <option>Yoga &amp; Mindfulness</option>
+          <option>Boxing &amp; MMA</option>
+          <option>CrossFit X</option>
+          <option>Body Transformation</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="trial-date">Preferred Date</label><input type="date" id="trial-date" /></div>
+        <div class="form-group">
+          <label for="trial-time">Preferred Time</label>
+          <select id="trial-time">
+            <option>6:00 AM</option><option>9:00 AM</option><option>6:00 PM</option><option>8:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label for="trial-note">Notes (Optional)</label><textarea id="trial-note" placeholder="Any injuries, experience level, or questions?" rows="3"></textarea></div>
+      <button type="submit" class="btn-primary full-width">Book Free Trial</button>
+      <button type="button" class="btn-whatsapp full-width" data-action="wa-trial"><i class="fab fa-whatsapp" aria-hidden="true"></i> Send booking via WhatsApp</button>
+    </form>
+  </div>
+</div>
+
+<!-- ========== INQUIRY MODAL ========== -->
+<div id="inquiryModal" class="modal-overlay" data-close-modal="inquiryModal">
+  <div class="modal" data-stop-propagation="true">
+    <button type="button" class="modal-close" aria-label="Close membership inquiry" data-close-modal="inquiryModal"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <div class="modal-header">
+      <div class="modal-icon"><i class="fas fa-id-card" aria-hidden="true"></i></div>
+      <h2 id="inquiryModalTitle">Membership Inquiry</h2>
+      <p>Tell us your goals &mdash; our front desk will follow up with availability.</p>
+    </div>
+    <form id="inquiry-form" class="modal-form">
+      <div class="form-row">
+        <div class="form-group"><label for="inq-name">Full Name</label><input type="text" id="inq-name" placeholder="Your full name" required /></div>
+        <div class="form-group"><label for="inq-phone">Phone</label><input type="tel" id="inq-phone" placeholder="+91 98765 43210" required /></div>
+      </div>
+      <div class="form-group"><label for="inq-email">Email (Optional)</label><input type="email" id="inq-email" placeholder="you@example.com" /></div>
+      <div class="form-group">
+        <label for="inq-plan">Interested Plan</label>
+        <select id="inq-plan"><option value="">Select Plan</option><option>Starter</option><option>Elite</option><option>Champion</option></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inq-goal">Primary Goal</label>
+          <select id="inq-goal"><option value="">Fitness Goal</option><option>Weight Loss</option><option>Muscle Gain</option><option>Endurance</option><option>General Fitness</option><option>Sports Performance</option></select>
+        </div>
+        <div class="form-group">
+          <label for="inq-experience">Experience Level</label>
+          <select id="inq-experience"><option value="">Experience Level</option><option>Complete Beginner</option><option>Some Experience</option><option>Intermediate</option><option>Advanced</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label for="inq-note">Questions or Preferred Coach</label><textarea id="inq-note" placeholder="Any questions or preferred coaching focus?" rows="3"></textarea></div>
+      <button type="submit" class="btn-primary full-width">Submit Inquiry</button>
+      <button type="button" class="btn-whatsapp full-width" data-action="wa-inquiry"><i class="fab fa-whatsapp" aria-hidden="true"></i> Send inquiry via WhatsApp</button>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MEMBER AUTH MODAL ========== -->
+<div id="authModal" class="modal-overlay" data-close-modal="authModal">
+  <div class="modal auth-modal" data-stop-propagation="true">
+    <button type="button" class="modal-close" aria-label="Close member account" data-close-modal="authModal"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <div class="modal-header">
+      <div class="modal-icon"><i class="fas fa-user-circle" aria-hidden="true"></i></div>
+      <h2 id="authModalTitle">Member Portal</h2>
+      <p>Track your membership status, upcoming payments, and switch plans.</p>
+    </div>
+
+    <div class="member-auth-tabs" role="tablist" aria-label="Member account options">
+      <button class="member-auth-tab active" id="member-login-tab" type="button" role="tab" aria-selected="true" aria-controls="member-login-panel" data-member-auth="login">Login</button>
+      <button class="member-auth-tab" id="member-register-tab" type="button" role="tab" aria-selected="false" aria-controls="member-register-panel" data-member-auth="register">Create Account</button>
+    </div>
+
+    <div id="member-login-panel" class="member-auth-panel" role="tabpanel" aria-labelledby="member-login-tab" tabindex="0">
+      <form id="member-login-form" class="modal-form">
+        <div class="form-group">
+          <label for="member-email">Email</label>
+          <input type="email" id="member-email" placeholder="member@ironforge.in" required />
+        </div>
+        <div class="form-group">
+          <label for="member-phone">Phone (Optional)</label>
+          <input type="tel" id="member-phone" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label for="member-password">Password</label>
+          <input type="password" id="member-password" placeholder="Your password" required />
+        </div>
+        <button type="submit" class="btn-primary full-width"><i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login to Member Portal</button>
+      </form>
+      <div class="member-demo-box">
+        <strong>Demo account:</strong>
+        <span>Email: member@ironforge.in</span>
+        <span>Password: ironforge123</span>
+      </div>
+    </div>
+
+    <div id="member-register-panel" class="member-auth-panel" role="tabpanel" aria-labelledby="member-register-tab" tabindex="0" hidden>
+      <form id="member-register-form" class="modal-form">
+        <div class="form-group">
+          <label for="new-member-name">Full Name</label>
+          <input type="text" id="new-member-name" placeholder="Full name" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="new-member-email">Email</label>
+            <input type="email" id="new-member-email" placeholder="Email" required />
+          </div>
+          <div class="form-group">
+            <label for="new-member-phone">Phone</label>
+            <input type="tel" id="new-member-phone" placeholder="Phone" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="new-member-plan">Membership Plan</label>
+            <select id="new-member-plan">
+              <option value="Starter">Starter</option>
+              <option value="Elite" selected>Elite</option>
+              <option value="Champion">Champion</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-member-password">Password (min 8 chars)</label>
+            <input type="password" id="new-member-password" minlength="8" placeholder="Create password" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary full-width"><i class="fas fa-user-plus" aria-hidden="true"></i> Create Member Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+
 <!-- ========== ADMIN PANEL ========== -->
-<!-- This is a LOCAL dashboard (no backend): it only shows this browser's
-     stored records. The passcode is client-side UI gating (PBKDF2-hashed,
-     provisioned on first use) — see app.js / SECURITY.md for the model. -->
-<div id="adminPanel" class="modal-overlay admin-overlay" onclick="closeModal('adminPanel')">
-  <div class="modal admin-modal" onclick="event.stopPropagation()">
-    <button class="modal-close" aria-label="Close admin dashboard" onclick="closeModal('adminPanel')"><i class="fas fa-times" aria-hidden="true"></i></button>
-    <div id="adminSetup" class="admin-login" style="display:none;">
+<div id="adminPanel" class="modal-overlay admin-overlay" data-close-modal="adminPanel">
+  <div class="modal admin-modal" data-stop-propagation="true">
+    <button type="button" class="modal-close" aria-label="Close admin dashboard" data-close-modal="adminPanel"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <div id="adminSetup" class="admin-login" hidden>
       <div class="modal-header">
-        <div class="modal-icon"><i class="fas fa-user-shield"></i></div>
+        <div class="modal-icon"><i class="fas fa-user-shield" aria-hidden="true"></i></div>
         <h2>Create Admin Passcode</h2>
       </div>
-      <p class="admin-hint">First run in this browser: choose an admin passcode (min 8 characters). It is stored here only, as a salted hash — never sent anywhere, never embedded in the site.</p>
-      <div class="form-group"><input type="password" id="admin-pass-new" placeholder="New admin passcode (min 8 chars)" maxlength="128" /><label>New passcode</label></div>
-      <div class="form-group"><input type="password" id="admin-pass-confirm" placeholder="Repeat passcode" maxlength="128" /><label>Confirm passcode</label></div>
-      <button class="btn-primary full-width" onclick="adminProvision()"><i class="fas fa-key"></i> Create Passcode</button>
+      <p class="admin-hint">First run in this browser: choose an admin passcode (min 8 characters). Stored locally as a salted PBKDF2 hash.</p>
+      <div class="form-group"><label for="admin-pass-new">New passcode</label><input type="password" id="admin-pass-new" placeholder="New admin passcode (min 8 chars)" maxlength="128" /></div>
+      <div class="form-group"><label for="admin-pass-confirm">Confirm passcode</label><input type="password" id="admin-pass-confirm" placeholder="Repeat passcode" maxlength="128" /></div>
+      <button type="button" class="btn-primary full-width" data-action="admin-provision"><i class="fas fa-key" aria-hidden="true"></i> Create Passcode</button>
     </div>
     <div id="adminLogin" class="admin-login">
       <div class="modal-header">
-        <div class="modal-icon"><i class="fas fa-lock"></i></div>
+        <div class="modal-icon"><i class="fas fa-lock" aria-hidden="true"></i></div>
         <h2 id="adminModalTitle">Admin Login</h2>
       </div>
-      <div class="form-group"><input type="password" id="admin-pass" placeholder="Enter admin passcode" maxlength="128" /><label>Passcode</label></div>
-      <p id="admin-lock-msg" class="admin-lock-msg" style="display:none;"></p>
-      <button class="btn-primary full-width" onclick="adminLogin()"><i class="fas fa-sign-in-alt"></i> Unlock</button>
-      <button class="link-danger" type="button" onclick="adminResetAccess()"><i class="fas fa-rotate-left"></i> Forgot passcode? Reset local admin data</button>
+      <div class="form-group"><label for="admin-pass">Passcode</label><input type="password" id="admin-pass" placeholder="Enter admin passcode" maxlength="128" /></div>
+      <p id="admin-lock-msg" class="admin-lock-msg" hidden></p>
+      <button type="button" class="btn-primary full-width" data-action="admin-login"><i class="fas fa-sign-in-alt" aria-hidden="true"></i> Unlock</button>
+      <button class="link-danger" type="button" data-action="admin-reset"><i class="fas fa-rotate-left" aria-hidden="true"></i> Forgot passcode? Reset local admin data</button>
     </div>
-    <div id="adminDashboard" class="admin-dashboard" style="display:none;">
+    <div id="adminDashboard" class="admin-dashboard" hidden>
       <div class="admin-header">
-        <h2><i class="fas fa-tachometer-alt"></i> IRONFORGE Admin Dashboard</h2>
+        <h2><i class="fas fa-tachometer-alt" aria-hidden="true"></i> IRONFORGE Staff Dashboard</h2>
         <div class="admin-tabs">
-          <button class="admin-tab active" onclick="switchAdminTab('inquiries', this)">Inquiries</button>
-          <button class="admin-tab" onclick="switchAdminTab('trials', this)">Trial Bookings</button>
-          <button class="admin-tab" onclick="switchAdminTab('members', this)">Members</button>
-          <button class="admin-tab" onclick="switchAdminTab('gallery', this)">Add Photos</button>
+          <button type="button" class="admin-tab active" data-admin-tab="inquiries">Inquiries</button>
+          <button type="button" class="admin-tab" data-admin-tab="trials">Trial Bookings</button>
+          <button type="button" class="admin-tab" data-admin-tab="members">Members</button>
+          <button type="button" class="admin-tab" data-admin-tab="gallery">Gallery Photos</button>
         </div>
         <div class="admin-actions">
-          <button class="admin-action-btn" type="button" onclick="adminChangePasscode()"><i class="fas fa-key"></i> Change passcode</button>
-          <button class="admin-action-btn" type="button" onclick="closeModal('adminPanel')"><i class="fas fa-lock"></i> Lock dashboard</button>
+          <button class="admin-action-btn" type="button" data-action="admin-change-pass"><i class="fas fa-key" aria-hidden="true"></i> Change passcode</button>
+          <button class="admin-action-btn" type="button" data-close-modal="adminPanel"><i class="fas fa-lock" aria-hidden="true"></i> Lock dashboard</button>
         </div>
       </div>
       <div id="admin-inquiries" class="admin-section">
         <div class="admin-stats-row">
-          <div class="admin-stat"><i class="fas fa-users"></i><div><span id="total-inquiries">0</span><p>Total Inquiries</p></div></div>
-          <div class="admin-stat"><i class="fas fa-calendar"></i><div><span id="total-trials">0</span><p>Trial Bookings</p></div></div>
-          <div class="admin-stat"><i class="fas fa-envelope"></i><div><span id="total-messages">0</span><p>Messages</p></div></div>
+          <div class="admin-stat"><i class="fas fa-users" aria-hidden="true"></i><div><span id="total-inquiries">0</span><p>Total Inquiries</p></div></div>
+          <div class="admin-stat"><i class="fas fa-calendar" aria-hidden="true"></i><div><span id="total-trials">0</span><p>Trial Bookings</p></div></div>
+          <div class="admin-stat"><i class="fas fa-envelope" aria-hidden="true"></i><div><span id="total-messages">0</span><p>Messages</p></div></div>
         </div>
-        <h3>Recent Inquiries</h3>
+        <div class="admin-toolbar">
+          <h3>Recent Inquiries</h3>
+          <div class="admin-toolbar-actions">
+            <input type="search" id="admin-inquiry-search" class="admin-search" placeholder="Search inquiries..." aria-label="Search inquiries" />
+            <button type="button" class="admin-action-btn" data-export-csv="inquiries"><i class="fas fa-download" aria-hidden="true"></i> Export CSV</button>
+          </div>
+        </div>
         <div id="inquiries-list" class="inquiries-list"></div>
-        <button class="btn-danger" onclick="clearData('inquiries')"><i class="fas fa-trash"></i> Clear All</button>
+        <button type="button" class="btn-danger" data-clear-data="inquiries"><i class="fas fa-trash" aria-hidden="true"></i> Clear All</button>
       </div>
-      <div id="admin-trials" class="admin-section" style="display:none;">
-        <h3>Trial Class Bookings</h3>
-        <div id="trials-list" class="inquiries-list"></div>
-        <button class="btn-danger" onclick="clearData('trials')"><i class="fas fa-trash"></i> Clear All</button>
-      </div>
-      <div id="admin-members" class="admin-section" style="display:none;">
-        <div class="admin-stats-row">
-          <div class="admin-stat"><i class="fas fa-user-friends"></i><div><span id="total-members">0</span><p>Members</p></div></div>
-          <div class="admin-stat"><i class="fas fa-clock"></i><div><span id="due-soon-members">0</span><p>Due Soon</p></div></div>
-          <div class="admin-stat"><i class="fas fa-exclamation-triangle"></i><div><span id="overdue-members">0</span><p>Overdue</p></div></div>
+      <div id="admin-trials" class="admin-section" hidden>
+        <div class="admin-toolbar">
+          <h3>Trial Class Bookings</h3>
+          <button type="button" class="admin-action-btn" data-export-csv="trials"><i class="fas fa-download" aria-hidden="true"></i> Export CSV</button>
         </div>
-        <h3>Membership Tracking</h3>
+        <div id="trials-list" class="inquiries-list"></div>
+        <button type="button" class="btn-danger" data-clear-data="trials"><i class="fas fa-trash" aria-hidden="true"></i> Clear All</button>
+      </div>
+      <div id="admin-members" class="admin-section" hidden>
+        <div class="admin-stats-row">
+          <div class="admin-stat"><i class="fas fa-user-friends" aria-hidden="true"></i><div><span id="total-members">0</span><p>Members</p></div></div>
+          <div class="admin-stat"><i class="fas fa-clock" aria-hidden="true"></i><div><span id="due-soon-members">0</span><p>Due Soon</p></div></div>
+          <div class="admin-stat"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i><div><span id="overdue-members">0</span><p>Overdue</p></div></div>
+        </div>
+        <div class="admin-toolbar">
+          <h3>Membership Tracking</h3>
+          <div class="admin-toolbar-actions">
+            <input type="search" id="admin-member-search" class="admin-search" placeholder="Search members..." aria-label="Search members" />
+            <button type="button" class="admin-action-btn" data-export-csv="members"><i class="fas fa-download" aria-hidden="true"></i> Export CSV</button>
+          </div>
+        </div>
         <div id="admin-members-list" class="inquiries-list"></div>
       </div>
-      <div id="admin-gallery" class="admin-section" style="display:none;">
-        <h3>Add Gym Photos</h3>
-        <button type="button" class="photo-upload-area" onclick="document.getElementById('photo-input').click()" aria-label="Choose gym photos to upload">
-          <i class="fas fa-cloud-upload-alt"></i>
-          <p>Click to upload gym photos</p>
+      <div id="admin-gallery" class="admin-section" hidden>
+        <h3>Manage Gallery Photos</h3>
+        <p class="admin-hint">Uploaded photos appear both here and in the public Inside IRONFORGE gallery.</p>
+        <button type="button" class="photo-upload-area" id="photo-upload-trigger" aria-label="Choose gym photos to upload">
+          <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+          <p>Click to upload gym photos (PNG, JPG, WebP &middot; max 5 MB)</p>
         </button>
-        <input type="file" id="photo-input" accept="image/*" multiple hidden onchange="uploadPhotos(event)" />
+        <input type="file" id="photo-input" accept="image/*" multiple hidden />
         <div id="admin-photos" class="admin-photos-grid"></div>
       </div>
     </div>
@@ -990,16 +1189,18 @@
 </div>
 
 <!-- ========== LIGHTBOX ========== -->
-<div id="lightbox" class="lightbox" onclick="closeLightbox()">
-  <div class="lightbox-inner" onclick="event.stopPropagation()">
-    <button class="lightbox-close" aria-label="Close photo viewer" onclick="closeLightbox()"><i class="fas fa-times" aria-hidden="true"></i></button>
+<div id="lightbox" class="lightbox" data-close-lightbox="true">
+  <div class="lightbox-inner" data-stop-propagation="true">
+    <button type="button" class="lightbox-close" aria-label="Close photo viewer" data-close-lightbox="true"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <button type="button" class="lightbox-nav prev" aria-label="Previous photo" data-lightbox-step="-1"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
     <img id="lightbox-img" src="" alt="" />
+    <button type="button" class="lightbox-nav next" aria-label="Next photo" data-lightbox-step="1"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
     <p id="lightbox-caption"></p>
   </div>
 </div>
 
-<!-- ========== SUCCESS TOAST ========== -->
-<div id="toast" class="toast" role="status" aria-live="polite"><i class="fas fa-check-circle" aria-hidden="true"></i> <span id="toast-msg"></span></div>
+<!-- ========== TOAST ========== -->
+<div id="toast" class="toast" role="status" aria-live="polite"><i class="fas fa-circle-check" aria-hidden="true"></i> <span id="toast-msg"></span></div>
 
 <script src="js/config.js"></script>
 <script src="js/security-utils.js"></script>

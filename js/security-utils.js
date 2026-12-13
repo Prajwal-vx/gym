@@ -58,6 +58,23 @@
     return digits.length >= 7 && digits.length <= 15;
   }
 
+  // Neutralize CSV formula injection (CWE-1236) before quoting.
+  function sanitizeCsvCell(value) {
+    var s = String(value == null ? '' : value).replace(/\r\n?/g, '\n');
+    if (/^[=+\-@\t\r\n]/.test(s)) {
+      s = "'" + s;
+    }
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  // Strip everything except digits and leading '+' for safe tel: URIs.
+  function sanitizeTel(value) {
+    var s = String(value == null ? '' : value).trim();
+    var hasPlus = s.charAt(0) === '+';
+    var digits = s.replace(/[^0-9]/g, '');
+    return digits ? (hasPlus ? '+' : '') + digits : '';
+  }
+
   /* ---------- Uploaded-image hardening ---------- */
 
   // Only raster image data URLs are accepted. SVG is deliberately
@@ -386,6 +403,8 @@
     clampText: clampText,
     isValidEmail: isValidEmail,
     isValidPhone: isValidPhone,
+    sanitizeCsvCell: sanitizeCsvCell,
+    sanitizeTel: sanitizeTel,
     isValidImageDataUrl: isValidImageDataUrl,
     sniffImageType: sniffImageType,
     timingSafeEqual: timingSafeEqual,

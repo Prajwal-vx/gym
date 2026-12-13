@@ -7,6 +7,7 @@
    and the admin passcode module (hashing, lockout, no-plaintext).
    ============================================================ */
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -16,6 +17,8 @@ const {
   clampText,
   isValidEmail,
   isValidPhone,
+  sanitizeCsvCell,
+  sanitizeTel,
   isValidImageDataUrl,
   sniffImageType,
   timingSafeEqual,
@@ -293,4 +296,31 @@ test('corrupted or tampered verifier storage fails safely', async () => {
   const result = await auth.verify('anything');
   assert.equal(result.ok, false);
   assert.equal(result.provisionRequired, true);
+});
+
+/* ================= CSV & tel URI sanitization ================= */
+
+test('sanitizeCsvCell neutralizes formula injection vectors (CWE-1236)', () => {
+  for (const payload of ['=CMD|"/C calc"!A0', '+1+1', '-2+3', '@SUM(1,2)', '\t=1', '\r=1']) {
+    const out = sanitizeCsvCell(payload);
+    assert.ok(out.startsWith('"\''), 'must prefix formula trigger with single quote: ' + out);
+  }
+  assert.equal(sanitizeCsvCell('Say "hi"'), '"Say ""hi"""');
+});
+
+test('sanitizeTel strips non-phone characters safely', () => {
+  assert.equal(sanitizeTel('+91 98765-43210'), '+919876543210');
+  assert.equal(sanitizeTel('javascript:alert(1)'), '1');
+  assert.equal(sanitizeTel('abc'), '');
+});
+
+/* ================= Strict CSP & zero inline handlers ================= */
+
+test('HTML pages enforce strict CSP without unsafe-inline or inline event handlers', () => {
+  for (const file of ['index.html', '404.html']) {
+    const html = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    assert.ok(!html.includes("'unsafe-inline'"), file + ' must not allow unsafe-inline in CSP');
+    assert.ok(!/\son(?:click|submit|input|change|load|error)=/i.test(html), file + ' must not contain inline on*= handlers');
+    assert.ok(!/<style[\s>]/i.test(html), file + ' must not contain inline <style> tags');
+  }
 });

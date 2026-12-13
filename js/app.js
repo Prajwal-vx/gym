@@ -1,15 +1,8 @@
-/* ===== LOADER ===== */
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    const loader = document.getElementById('loader');
-    if (loader) {
-      loader.classList.add('hidden');
-      setTimeout(() => loader.remove(), 900);
-    }
-  }, 120);
-});
+/* ============================================================
+   IRONFORGE GYM — Main Application Script
+   ============================================================ */
 
-// Give every form control a programmatic name matching its visible label.
+/* ===== FORM ACCESSIBILITY & AUTOCOMPLETE ===== */
 document.querySelectorAll('.form-group').forEach(group => {
   const control = group.querySelector('input, select, textarea');
   const label = group.querySelector('label');
@@ -29,175 +22,55 @@ document.querySelectorAll('input, select, textarea').forEach(control => {
   else if (id === 'new-member-password') control.autocomplete = 'new-password';
 });
 
-/* ===== CUSTOM CURSOR ===== */
-const dot = document.querySelector('.cursor-dot');
-const ring = document.querySelector('.cursor-ring');
-let cursorX = 0, cursorY = 0;
-let ringX = 0, ringY = 0;
-
-document.addEventListener('mousemove', (e) => {
-  cursorX = e.clientX;
-  cursorY = e.clientY;
-  if (dot) {
-    dot.style.left = cursorX + 'px';
-    dot.style.top = cursorY + 'px';
-  }
-});
-
-function animateRing() {
-  if (!ring) return; // Exit if ring doesn't exist
-  ringX += (cursorX - ringX) * 0.12;
-  ringY += (cursorY - ringY) * 0.12;
-  ring.style.left = ringX + 'px';
-  ring.style.top = ringY + 'px';
-  requestAnimationFrame(animateRing);
-}
-animateRing();
-
-/* ===== PARTICLES ===== */
-const canvas = document.getElementById('particles-canvas');
-const ctx = canvas ? canvas.getContext('2d') : null;
-let particles = [];
-
-function resizeCanvas() {
-  if (canvas) {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-}
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-
-class Particle {
-  constructor() {
-    this.reset();
-  }
-  reset() {
-    const width = canvas?.width || window.innerWidth;
-    const height = canvas?.height || window.innerHeight;
-    this.x = Math.random() * width;
-    this.y = Math.random() * height;
-    this.size = Math.random() * 2.5 + 0.5;
-    this.speedX = (Math.random() - 0.5) * 0.4;
-    this.speedY = (Math.random() - 0.5) * 0.4;
-    this.opacity = Math.random() * 0.5 + 0.1;
-    this.color = Math.random() > 0.5 ? '#F77B00' : '#848E95';
-    this.life = 0;
-    this.maxLife = Math.random() * 200 + 100;
-  }
-  update() {
-    this.x += this.speedX;
-    this.y += this.speedY;
-    this.life++;
-    const width = canvas?.width || window.innerWidth;
-    const height = canvas?.height || window.innerHeight;
-    if (this.life > this.maxLife || this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
-      this.reset();
-    }
-  }
-  draw() {
-    if (!ctx) return;
-    ctx.globalAlpha = this.opacity;
-    ctx.fillStyle = this.color;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-if (canvas && ctx) {
-  for (let i = 0; i < 80; i++) {
-    particles.push(new Particle());
-  }
-}
-
-function drawLines() {
-  if (!ctx) return;
-  for (let i = 0; i < particles.length; i++) {
-    for (let j = i + 1; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x;
-      const dy = particles[i].y - particles[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 100) {
-        ctx.globalAlpha = (1 - dist / 100) * 0.1;
-        ctx.strokeStyle = '#F77B00';
-        ctx.lineWidth = 0.5;
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.stroke();
-      }
-    }
-  }
-}
-
-function animateParticles() {
-  if (!ctx || !canvas) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  particles.forEach(p => { p.update(); p.draw(); });
-  drawLines();
-  requestAnimationFrame(animateParticles);
-}
-if (canvas && ctx) {
-  animateParticles();
-}
-
-/* ===== NAVBAR ===== */
+/* ===== NAVBAR & SCROLL ===== */
 const navbar = document.getElementById('navbar');
 const backTop = document.getElementById('backTop');
+const scrollProgress = document.getElementById('scrollProgress');
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
 
-window.addEventListener('scroll', () => {
+function onScrollUpdate() {
   const scrollY = window.scrollY;
+  if (navbar) navbar.classList.toggle('scrolled', scrollY > 40);
+  if (backTop) backTop.classList.toggle('visible', scrollY > 400);
+  if (scrollProgress) {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+    scrollProgress.style.transform = `scaleX(${progress.toFixed(4)})`;
+  }
 
-  // Navbar
-  if (navbar) {
-    if (scrollY > 80) {
-      navbar.classList.add('scrolled');
-    } else {
-      navbar.classList.remove('scrolled');
+  const marker = scrollY + 140;
+  sections.forEach(section => {
+    const top = section.offsetTop;
+    const height = section.offsetHeight;
+    const id = section.getAttribute('id');
+    if (marker >= top && marker < top + height) {
+      navLinks.forEach(link => {
+        link.classList.toggle('active-link', link.getAttribute('href') === '#' + id);
+      });
     }
-  }
+  });
+}
 
-  // Back to top
-  if (backTop) {
-    if (scrollY > 400) {
-      backTop.classList.add('visible');
-    } else {
-      backTop.classList.remove('visible');
-    }
-  }
-
-  // Reveal elements
-  revealOnScroll();
-
-  // Counter
-  triggerCounters();
-
-  const bgText = document.querySelector('.hero-bg-text');
-  if (bgText) {
-    bgText.style.transform = `translate(-50%, calc(-50% + ${scrollY * 0.3}px))`;
-    bgText.style.opacity = Math.max(0, 1 - scrollY / 500);
-  }
-});
+window.addEventListener('scroll', onScrollUpdate, { passive: true });
 
 /* ===== MOBILE MENU ===== */
 function toggleMenu() {
   const hamburger = document.getElementById('hamburger');
-  const navLinks = document.getElementById('navLinks');
-  if (!hamburger || !navLinks) return;
-  const isOpen = navLinks.classList.toggle('open');
+  const navLinksEl = document.getElementById('navLinks');
+  if (!hamburger || !navLinksEl) return;
+  const isOpen = navLinksEl.classList.toggle('open');
   hamburger.classList.toggle('active', isOpen);
   hamburger.setAttribute('aria-expanded', String(isOpen));
   hamburger.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
 }
 
-// Close menu on link click
 document.querySelectorAll('.nav-links a, .nav-links button').forEach(link => {
   link.addEventListener('click', () => {
     const hamburger = document.getElementById('hamburger');
-    const navLinks = document.getElementById('navLinks');
-    if (hamburger) hamburger.classList.remove('active');
-    if (navLinks) navLinks.classList.remove('open');
+    const navLinksEl = document.getElementById('navLinks');
+    hamburger?.classList.remove('active');
+    navLinksEl?.classList.remove('open');
     if (hamburger) {
       hamburger.setAttribute('aria-expanded', 'false');
       hamburger.setAttribute('aria-label', 'Open navigation');
@@ -207,64 +80,33 @@ document.querySelectorAll('.nav-links a, .nav-links button').forEach(link => {
 
 /* ===== SCROLL REVEAL ===== */
 function revealOnScroll() {
-  const reveals = document.querySelectorAll('.reveal:not(.visible)');
-  reveals.forEach(el => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight - 80) {
-      el.classList.add('visible');
-    }
-  });
-}
-revealOnScroll();
-
-/* ===== COUNTER ANIMATION ===== */
-let countersTriggered = false;
-
-function triggerCounters() {
-  if (countersTriggered) return;
-  const statsSection = document.querySelector('.hero-stats');
-  if (!statsSection) return;
-  const rect = statsSection.getBoundingClientRect();
-  if (rect.top < window.innerHeight - 50) {
-    countersTriggered = true;
-    document.querySelectorAll('.stat-num').forEach(el => {
-      const target = parseInt(el.dataset.target);
-      if (!isNaN(target)) {
-        animateCounter(el, 0, target, 2000);
-      }
+  document.querySelectorAll('.features-grid, .programs-grid, .trainers-grid, .plans-grid, .testimonials-grid, .gallery-grid').forEach(grid => {
+    [...grid.querySelectorAll('.reveal')].forEach((el, idx) => {
+      el.style.setProperty('--stagger', `${Math.min(idx, 4) * 60}ms`);
     });
-  }
-}
+  });
 
-function animateCounter(el, start, end, duration) {
-  let startTime = null;
-  function step(timestamp) {
-    if (!startTime) startTime = timestamp;
-    const progress = Math.min((timestamp - startTime) / duration, 1);
-    const eased = easeOutCubic(progress);
-    el.textContent = Math.floor(eased * (end - start) + start).toLocaleString();
-    if (progress < 1) requestAnimationFrame(step);
+  const targets = document.querySelectorAll('.reveal:not(.visible)');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -60px 0px', threshold: 0.05 });
+    targets.forEach(el => observer.observe(el));
+  } else {
+    targets.forEach(el => el.classList.add('visible'));
   }
-  requestAnimationFrame(step);
-}
-
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3);
 }
 
 /* ===== SMOOTH SCROLL ===== */
-// NOTE: this was previously named `scrollTo`, which silently overwrote the
-// native `window.scrollTo`. That broke the "back to top" button — its
-// onclick calls window.scrollTo({top:0,...}), which was hitting this
-// function instead and throwing (querySelector doesn't accept an object).
-// It's also why anchor jumps (like "Explore Programs") could look broken:
-// scrollIntoView landed the section flush with the viewport top, right
-// underneath the fixed navbar, hiding the heading it just scrolled to.
 function smoothScrollTo(selector) {
   const el = document.querySelector(selector);
   if (!el) return;
-  const navbar = document.getElementById('navbar');
-  const offset = (navbar ? navbar.offsetHeight : 0) + 20; // clear the fixed navbar
+  const offset = (navbar ? navbar.offsetHeight : 0) + 16;
   const top = el.getBoundingClientRect().top + window.pageYOffset - offset;
   window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
@@ -273,71 +115,81 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', (e) => {
+    const target = anchor.getAttribute('href');
+    if (target && target.length > 1 && document.querySelector(target)) {
+      e.preventDefault();
+      smoothScrollTo(target);
+    }
+  });
+});
+
 /* ===== MODALS ===== */
 let lastModalTrigger = null;
 let lastLightboxTrigger = null;
 
-function openTrialModal() {
-  const modal = document.getElementById('trialModal');
-  if (modal) {
-    lastModalTrigger = document.activeElement;
-    modal.classList.add('active');
-    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'trialModalTitle');
-    requestAnimationFrame(() => modal.querySelector('input, button, select')?.focus());
-    document.body.style.overflow = 'hidden';
-    // Set min date to today
-    const today = new Date().toISOString().split('T')[0];
-    const dateInput = document.getElementById('trial-date');
-    if (dateInput) dateInput.min = today;
-  }
-}
-
-function openInquiryModal(plan) {
-  const modal = document.getElementById('inquiryModal');
-  if (modal) {
-    lastModalTrigger = document.activeElement;
-    modal.classList.add('active');
-    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'inquiryModalTitle');
-    requestAnimationFrame(() => modal.querySelector('input, button, select')?.focus());
-    document.body.style.overflow = 'hidden';
-    if (plan) {
-      const planSelect = document.getElementById('inq-plan');
-      if (planSelect) {
-        for (let i = 0; i < planSelect.options.length; i++) {
-          if (planSelect.options[i].text === plan) {
-            planSelect.selectedIndex = i;
-            break;
-          }
-        }
-      }
+function selectOptionByText(selectEl, text) {
+  if (!selectEl || !text) return;
+  for (let i = 0; i < selectEl.options.length; i++) {
+    if (selectEl.options[i].text === text || selectEl.options[i].value === text) {
+      selectEl.selectedIndex = i;
+      return;
     }
   }
 }
 
+function openTrialModal(programName, timeSlot) {
+  const modal = document.getElementById('trialModal');
+  if (!modal) return;
+  lastModalTrigger = document.activeElement;
+  modal.classList.add('active');
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'trialModalTitle');
+  document.body.style.overflow = 'hidden';
+
+  const dateInput = document.getElementById('trial-date');
+  if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+  if (programName) selectOptionByText(document.getElementById('trial-class'), programName);
+  if (timeSlot) selectOptionByText(document.getElementById('trial-time'), timeSlot);
+
+  requestAnimationFrame(() => modal.querySelector('input, button, select')?.focus());
+}
+
+function openInquiryModal(plan, presetNote) {
+  const modal = document.getElementById('inquiryModal');
+  if (!modal) return;
+  lastModalTrigger = document.activeElement;
+  modal.classList.add('active');
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'inquiryModalTitle');
+  document.body.style.overflow = 'hidden';
+
+  if (plan) selectOptionByText(document.getElementById('inq-plan'), plan);
+  const noteEl = document.getElementById('inq-note');
+  if (noteEl && presetNote) noteEl.value = presetNote;
+
+  requestAnimationFrame(() => modal.querySelector('input, button, select')?.focus());
+}
+
 function closeModal(id) {
   const modal = document.getElementById(id);
-  if (modal) {
-    modal.classList.remove('active');
-  }
+  if (modal) modal.classList.remove('active');
   if (!document.querySelector('.modal-overlay.active')) {
     document.body.style.overflow = '';
     if (lastModalTrigger?.isConnected) lastModalTrigger.focus();
     lastModalTrigger = null;
   }
-  document.body.style.overflow = '';
-  // Re-lock the admin session whenever the admin panel closes, so an
-  // unattended staff browser does not stay unlocked indefinitely.
   if (id === 'adminPanel') adminUnlocked = false;
 }
 
-// Close on Escape
 document.addEventListener('keydown', (e) => {
-  const navLinks = document.getElementById('navLinks');
+  const navLinksEl = document.getElementById('navLinks');
   const hamburger = document.getElementById('hamburger');
-  if (e.key === 'Escape' && navLinks?.classList.contains('open')) {
-    navLinks.classList.remove('open');
+  if (e.key === 'Escape' && navLinksEl?.classList.contains('open')) {
+    navLinksEl.classList.remove('open');
     hamburger?.classList.remove('active');
     hamburger?.setAttribute('aria-expanded', 'false');
     hamburger?.setAttribute('aria-label', 'Open navigation');
@@ -346,6 +198,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id));
     closeLightbox();
+  }
+  if (document.getElementById('lightbox')?.classList.contains('active')) {
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
   }
   if (e.key === 'Tab') {
     const modal = document.querySelector('.modal-overlay.active, .lightbox.active');
@@ -357,11 +213,35 @@ document.addEventListener('keydown', (e) => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.gallery-item[role="button"]')) {
-    e.preventDefault(); openLightbox(e.target);
+    e.preventDefault();
+    openLightbox(e.target);
   }
 });
 
-/* ===== FORM SUBMISSIONS ===== */
+/* ===== FORM SUBMISSIONS & VALIDATION ===== */
+const FIELD_LIMITS = { name: 80, phone: 24, email: 254, choice: 60, message: 1000, note: 500 };
+
+function field(id, limit) {
+  const el = document.getElementById(id);
+  return clampText(el ? el.value : '', limit);
+}
+
+function validateCoreFields(name, phone, email) {
+  if (!name) {
+    showToast('⚠️ Please enter your name.');
+    return { ok: false };
+  }
+  if (!phone || !isValidPhone(phone)) {
+    showToast('⚠️ Please enter a valid phone number.');
+    return { ok: false };
+  }
+  if (email && !isValidEmail(email)) {
+    showToast('⚠️ Please enter a valid email address (or leave it empty).');
+    return { ok: false };
+  }
+  return { ok: true, name, phone, email };
+}
+
 function submitTrial(e) {
   e.preventDefault();
   const core = validateCoreFields(field('trial-name', FIELD_LIMITS.name), field('trial-phone', FIELD_LIMITS.phone), field('trial-email', FIELD_LIMITS.email));
@@ -380,7 +260,7 @@ function submitTrial(e) {
   };
   if (!saveData(STORAGE.trials, data)) return;
   closeModal('trialModal');
-  showToast('🎯 Trial class booked! We\'ll confirm via WhatsApp/call.');
+  showToast('Trial class booked. Use WhatsApp if you need instant confirmation.');
   e.target.reset();
 }
 
@@ -402,7 +282,7 @@ function submitMembership(e) {
   };
   if (!saveData(STORAGE.inquiries, data)) return;
   closeModal('inquiryModal');
-  showToast('✅ Inquiry received! Our team will contact you within 2 hours.');
+  showToast('Inquiry saved locally. Send via WhatsApp to reach our desk immediately.');
   e.target.reset();
 }
 
@@ -421,48 +301,17 @@ function submitInquiry(e) {
     timestamp: new Date().toLocaleString(),
   };
   if (!saveData(STORAGE.messages, data)) return;
-  showToast('📩 Message sent! We\'ll get back to you shortly.');
+  showToast('Message saved locally. You can also send it directly via WhatsApp.');
   e.target.reset();
 }
 
-/* ===== INPUT VALIDATION (see js/security-utils.js) ===== */
-const FIELD_LIMITS = { name: 80, phone: 24, email: 254, choice: 60, message: 1000, note: 500 };
-
-function field(id, limit) {
-  const el = document.getElementById(id);
-  return clampText(el ? el.value : '', limit);
-}
-
-// Validates a form's core fields. Returns {ok, name, phone, email}
-// or {ok:false} after showing a toast explaining why.
-function validateCoreFields(name, phone, email) {
-  if (!name) {
-    showToast('⚠️ Please enter your name.');
-    return { ok: false };
-  }
-  if (!phone || !isValidPhone(phone)) {
-    showToast('⚠️ Please enter a valid phone number.');
-    return { ok: false };
-  }
-  if (email && !isValidEmail(email)) {
-    showToast('⚠️ Please enter a valid email address (or leave it empty).');
-    return { ok: false };
-  }
-  return { ok: true, name: name, phone: phone, email: email };
-}
-
 /* ===== WHATSAPP HANDOFF ===== */
-/* The static site has no backend, so localStorage alone never delivers
-   a lead to the gym. These helpers open a prefilled WhatsApp chat to
-   the gym's number so submissions actually reach a human. */
 const GYM_WHATSAPP = window.IRONFORGE_CONFIG?.gymWhatsApp || '919876543210';
 
 function waHandoff(title, lines) {
-  const body = lines.filter(function (l) { return l && l.value; })
-    .map(function (l) { return '* ' + l.label + ': ' + l.value; })
-    .join('\n');
+  const body = lines.filter(l => l && l.value).map(l => '* ' + l.label + ': ' + l.value).join('\n');
   const text = encodeURIComponent(title + '\n' + body);
-  window.open('https://wa.me/' + GYM_WHATSAPP + '?text=' + text, '_blank', 'noopener');
+  window.open('https://wa.me/' + GYM_WHATSAPP + '?text=' + text, '_blank', 'noopener,noreferrer');
 }
 
 function trialHandoffFromForm() {
@@ -500,39 +349,168 @@ function contactHandoffFromForm() {
     { label: 'Name', value: core.name },
     { label: 'Phone', value: core.phone },
     { label: 'Email', value: core.email },
-    { label: 'Interest', value: field('cf-interest', FIELD_LIMITS.choice) },
+    { label: 'Topic', value: field('cf-interest', FIELD_LIMITS.choice) },
     { label: 'Message', value: field('cf-message', FIELD_LIMITS.message) },
   ]);
 }
 
-function clearData(type) {
-  if (confirm('Are you sure you want to clear all ' + type + '?')) {
-    localStorage.removeItem(STORAGE[type]);
-    if (type === 'inquiries') loadAdminInquiries();
-    if (type === 'trials') loadAdminTrials();
-    updateAdminStats(); // keep stat counters in sync after clearing
-    showToast('Data cleared successfully.');
+function openWhatsApp(number) {
+  const msg = encodeURIComponent("Hello IRONFORGE! I'd like to ask about memberships and trial classes.");
+  const destination = String(number || window.IRONFORGE_CONFIG?.gymWhatsApp || '').replace(/\D/g, '');
+  if (!destination) {
+    showToast('WhatsApp contact is not configured yet.');
+    return;
+  }
+  window.open(`https://wa.me/${destination}?text=${msg}`, '_blank', 'noopener,noreferrer');
+}
+
+/* ===== TRAINING CALCULATORS ===== */
+function switchCalcTab(tab) {
+  const isMacros = tab === 'macros';
+  const macrosPanel = document.getElementById('calc-panel-macros');
+  const ormPanel = document.getElementById('calc-panel-1rm');
+  if (macrosPanel) macrosPanel.hidden = !isMacros;
+  if (ormPanel) ormPanel.hidden = isMacros;
+
+  const tabMacros = document.getElementById('calc-tab-macros');
+  const tabOrm = document.getElementById('calc-tab-1rm');
+  tabMacros?.classList.toggle('active', isMacros);
+  tabOrm?.classList.toggle('active', !isMacros);
+  tabMacros?.setAttribute('aria-selected', String(isMacros));
+  tabOrm?.setAttribute('aria-selected', String(!isMacros));
+}
+
+function calculateMacros(e) {
+  if (e) e.preventDefault();
+  const sex = document.getElementById('calc-sex')?.value || 'male';
+  const age = Number(document.getElementById('calc-age')?.value) || 28;
+  const weight = Number(document.getElementById('calc-weight')?.value) || 74;
+  const height = Number(document.getElementById('calc-height')?.value) || 175;
+  const activity = Number(document.getElementById('calc-activity')?.value) || 1.55;
+  const goal = document.getElementById('calc-goal')?.value || 'maintain';
+
+  const bmr = 10 * weight + 6.25 * height - 5 * age + (sex === 'male' ? 5 : -161);
+  const tdee = Math.round(bmr * activity);
+  const targetKcal = Math.max(1200, goal === 'cut' ? tdee - 450 : goal === 'bulk' ? tdee + 300 : tdee);
+  const proteinG = Math.round(weight * (goal === 'cut' ? 2.1 : 1.9));
+  const fatG = Math.round((targetKcal * 0.25) / 9);
+  const carbsG = Math.max(50, Math.round((targetKcal - proteinG * 4 - fatG * 9) / 4));
+
+  const recommendedProgram = goal === 'cut' ? 'HIIT Blast' : goal === 'bulk' ? 'Powerlifting & Strength' : 'CrossFit X';
+  const container = document.getElementById('calc-macros-result');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="calc-metrics-grid">
+      <div class="calc-metric highlight"><span>Daily Target</span><strong>${targetKcal.toLocaleString('en-IN')} kcal</strong></div>
+      <div class="calc-metric"><span>Protein</span><strong>${proteinG} g</strong></div>
+      <div class="calc-metric"><span>Carbohydrates</span><strong>${carbsG} g</strong></div>
+      <div class="calc-metric"><span>Dietary Fat</span><strong>${fatG} g</strong></div>
+    </div>
+    <div class="calc-recommendation">
+      <p>Estimated maintenance: <strong>${tdee.toLocaleString('en-IN')} kcal/day</strong>. Recommended track: <strong>${escapeHtml(recommendedProgram)}</strong>.</p>
+      <button type="button" class="btn-secondary" data-calc-book="${escapeHtml(recommendedProgram)}">Book ${escapeHtml(recommendedProgram)} Trial</button>
+    </div>
+  `;
+  container.querySelector('[data-calc-book]')?.addEventListener('click', (ev) => {
+    openTrialModal(ev.currentTarget.getAttribute('data-calc-book'));
+  });
+}
+
+function calculateOneRepMax(e) {
+  if (e) e.preventDefault();
+  const lift = document.getElementById('orm-lift')?.value || 'Back Squat';
+  const weight = Number(document.getElementById('orm-weight')?.value) || 100;
+  const reps = Math.min(12, Math.max(1, Number(document.getElementById('orm-reps')?.value) || 5));
+
+  const oneRm = reps === 1 ? weight : Math.round(weight * (1 + reps / 30));
+  const roundTo2_5 = val => Math.round(val / 2.5) * 2.5;
+  const heavy = roundTo2_5(oneRm * 0.85);
+  const hypertrophy = roundTo2_5(oneRm * 0.75);
+  const volume = roundTo2_5(oneRm * 0.65);
+
+  const container = document.getElementById('calc-1rm-result');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="calc-metrics-grid">
+      <div class="calc-metric highlight"><span>Estimated 1RM (${escapeHtml(lift)})</span><strong>${oneRm} kg</strong></div>
+      <div class="calc-metric"><span>Strength (85% &middot; 3&ndash;5 reps)</span><strong>${heavy} kg</strong></div>
+      <div class="calc-metric"><span>Hypertrophy (75% &middot; 8&ndash;10 reps)</span><strong>${hypertrophy} kg</strong></div>
+      <div class="calc-metric"><span>Technique (65% &middot; 12+ reps)</span><strong>${volume} kg</strong></div>
+    </div>
+    <div class="calc-recommendation">
+      <p>Calculated with the Epley formula. Want a coach to spot and program your next cycle?</p>
+      <button type="button" class="btn-secondary" data-action="open-trial" data-program="Powerlifting &amp; Strength">Book Strength Trial</button>
+    </div>
+  `;
+}
+
+/* ===== MEMBERSHIP BILLING TOGGLE ===== */
+function setBillingCycle(cycle, btn) {
+  document.querySelectorAll('.billing-btn').forEach(b => b.classList.remove('active'));
+  btn?.classList.add('active');
+
+  const multiplier = cycle === 'annual' ? 0.75 : cycle === 'quarterly' ? 0.85 : 1;
+  const note = cycle === 'annual' ? 'Billed annually (save 25%)' : cycle === 'quarterly' ? 'Billed quarterly (save 15%)' : 'Billed monthly';
+
+  document.querySelectorAll('.plan-card[data-monthly]').forEach(card => {
+    const base = Number(card.dataset.monthly) || 0;
+    const discounted = Math.round(base * multiplier);
+    const priceWrap = card.querySelector('.plan-price');
+    const valEl = card.querySelector('.price-val');
+    const noteEl = card.querySelector('.plan-billing-note');
+    if (valEl) valEl.textContent = discounted.toLocaleString('en-IN');
+    if (noteEl) noteEl.textContent = note;
+    if (priceWrap) {
+      priceWrap.classList.remove('is-updating');
+      void priceWrap.offsetWidth;
+      priceWrap.classList.add('is-updating');
+    }
+  });
+}
+
+/* ===== SCHEDULE & GALLERY FILTERS ===== */
+function filterSchedule(type, btn) {
+  document.querySelectorAll('#schedule .filter-pill').forEach(p => p.classList.remove('active'));
+  btn?.classList.add('active');
+  document.querySelectorAll('#schedule .class-slot').forEach(slot => {
+    const slotType = slot.dataset.type || 'all';
+    const match = type === 'all' || slotType === type;
+    slot.classList.toggle('dimmed', !match);
+  });
+}
+
+function filterGallery(category, btn) {
+  document.querySelectorAll('#gallery .filter-pill').forEach(p => p.classList.remove('active'));
+  btn?.classList.add('active');
+  document.querySelectorAll('#galleryGrid .gallery-item').forEach(item => {
+    const itemCat = item.dataset.category || 'all';
+    const show = category === 'all' || itemCat === category;
+    item.classList.toggle('is-hidden', !show);
+  });
+}
+
+/* ===== FAQ ACCORDION ===== */
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  if (!item) return;
+  const isOpen = item.classList.toggle('open');
+  btn.setAttribute('aria-expanded', String(isOpen));
+}
+
+/* ===== COPY ADDRESS ===== */
+function copyAddress() {
+  const addr = document.getElementById('gym-address')?.textContent?.trim();
+  if (!addr) return;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(addr).then(() => showToast('Address copied to clipboard.')).catch(() => showToast('Copy failed — address is Bandra West, Mumbai 400050.'));
+  } else {
+    showToast('Address: ' + addr);
   }
 }
 
-document.addEventListener('click', (event) => {
-  const actionButton = event.target.closest('[data-member-action]');
-  if (actionButton) {
-    handleMemberDashboardAction({ target: actionButton });
-  }
-});
-
-/* ===== ADMIN PANEL ===== */
-/* SECURITY MODEL (important): this site has no backend, so the admin
-   panel is a LOCAL dashboard — it only shows records stored in this
-   browser's localStorage. The passcode below is verified client-side
-   with PBKDF2 (js/security-utils.js) purely as UI gating + friction;
-   it is NOT a security boundary and contains no secrets.
-   - The passcode is provisioned on first use and stored ONLY as a
-     salted PBKDF2 hash — no default password ships in the source.
-   - 5 failed attempts lock attempts with exponential backoff.
-   See SECURITY.md for how to add a real, server-side backend. */
-
+/* ===== ADMIN PANEL & SECURITY ===== */
 const AdminAuth = createAdminAuth(typeof localStorage !== 'undefined' ? localStorage : undefined);
 let adminUnlocked = false;
 
@@ -541,9 +519,9 @@ function showAdminView(view) {
   const login = document.getElementById('adminLogin');
   const dash = document.getElementById('adminDashboard');
   if (!setup || !login || !dash) return;
-  setup.style.display = view === 'setup' ? 'block' : 'none';
-  login.style.display = view === 'login' ? 'block' : 'none';
-  dash.style.display = view === 'dashboard' ? 'block' : 'none';
+  setup.hidden = view !== 'setup';
+  login.hidden = view !== 'login';
+  dash.hidden = view !== 'dashboard';
 }
 
 function openAdminPanel() {
@@ -551,7 +529,9 @@ function openAdminPanel() {
   if (panel) {
     lastModalTrigger = document.activeElement;
     panel.classList.add('active');
-    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'IRONFORGE admin access and dashboard');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'IRONFORGE admin access and dashboard');
     requestAnimationFrame(() => panel.querySelector('input, button')?.focus());
   }
   document.body.style.overflow = 'hidden';
@@ -565,13 +545,11 @@ function openAdminPanel() {
 }
 
 function adminSetBusy(busy) {
-  ['admin-pass', 'admin-pass-new', 'admin-pass-confirm'].forEach(function (id) {
+  ['admin-pass', 'admin-pass-new', 'admin-pass-confirm'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = busy;
   });
-  document.querySelectorAll('#adminLogin button, #adminSetup button').forEach(function (b) {
-    b.disabled = busy;
-  });
+  document.querySelectorAll('#adminLogin button, #adminSetup button').forEach(b => { b.disabled = busy; });
 }
 
 function updateLockMessage() {
@@ -579,36 +557,32 @@ function updateLockMessage() {
   if (!msg) return;
   const state = AdminAuth.getLockState();
   if (state.locked) {
-    const secs = Math.ceil(state.retryAfterMs / 1000);
-    msg.textContent = 'Too many failed attempts. Locked for ' + secs + 's.';
-    msg.style.display = 'block';
+    msg.textContent = 'Too many failed attempts. Locked for ' + Math.ceil(state.retryAfterMs / 1000) + 's.';
+    msg.hidden = false;
   } else if (state.attempts > 0) {
     msg.textContent = state.attempts + ' failed attempt(s) so far.';
-    msg.style.display = 'block';
+    msg.hidden = false;
   } else {
-    msg.style.display = 'none';
+    msg.hidden = true;
   }
 }
 
-// First run on this browser: create the passcode (stored as PBKDF2 hash only).
 function adminProvision() {
   const passNew = document.getElementById('admin-pass-new');
   const passConfirm = document.getElementById('admin-pass-confirm');
   if (!passNew || !passConfirm) return;
-  const a = passNew.value;
-  const b = passConfirm.value;
-  if (a !== b) {
+  if (passNew.value !== passConfirm.value) {
     showToast('⚠️ Passcodes do not match.');
     return;
   }
   adminSetBusy(true);
-  AdminAuth.provision(a).then(function () {
+  AdminAuth.provision(passNew.value).then(() => {
     passNew.value = '';
     passConfirm.value = '';
     unlockAdminDashboard();
-  }).catch(function (err) {
+  }).catch(err => {
     showToast('⚠️ ' + err.message);
-  }).then(function () { adminSetBusy(false); });
+  }).then(() => adminSetBusy(false));
 }
 
 function adminLogin() {
@@ -625,7 +599,7 @@ function adminLogin() {
     return;
   }
   adminSetBusy(true);
-  AdminAuth.verify(pass).then(function (result) {
+  AdminAuth.verify(pass).then(result => {
     if (result.ok) {
       if (passInput) passInput.value = '';
       unlockAdminDashboard();
@@ -638,69 +612,51 @@ function adminLogin() {
       showToast('❌ Incorrect passcode.');
       updateLockMessage();
     }
-  }).catch(function (err) {
+  }).catch(err => {
     showToast('⚠️ ' + err.message);
-  }).then(function () { adminSetBusy(false); });
+  }).then(() => adminSetBusy(false));
 }
 
 function unlockAdminDashboard() {
   adminUnlocked = true;
   showAdminView('dashboard');
   loadAdminData();
-  showToast('Welcome back, Admin! 🔓');
+  showToast('Admin dashboard unlocked.');
 }
 
-// Change passcode: requires the current one.
 function adminChangePasscode() {
   const current = window.prompt('Enter the CURRENT admin passcode:');
   if (current == null) return;
   const next = window.prompt('Enter the NEW passcode (min 8 characters):');
   if (next == null) return;
-  AdminAuth.change(current, next).then(function (result) {
-    if (result.ok) {
-      showToast('✅ Passcode changed.');
-    } else if (result.locked) {
-      showToast('⚠️ Locked — try again in ' + Math.ceil(result.retryAfterMs / 1000) + 's.');
-    } else {
-      showToast('❌ Current passcode is incorrect, or the new one violates policy.');
-    }
-  }).catch(function (err) {
-    showToast('⚠️ ' + err.message);
-  });
+  AdminAuth.change(current, next).then(result => {
+    if (result.ok) showToast('Passcode changed.');
+    else if (result.locked) showToast('⚠️ Locked — try again in ' + Math.ceil(result.retryAfterMs / 1000) + 's.');
+    else showToast('❌ Current passcode is incorrect, or the new one violates policy.');
+  }).catch(err => showToast('⚠️ ' + err.message));
 }
 
-// Forgot passcode: fail-safe reset. Because the dashboard is local-only,
-// wiping the verifier + local records is safe; there is no backdoor.
 function adminResetAccess() {
-  if (!window.confirm('Reset admin access?\n\nThis deletes the passcode AND all locally stored inquiries, trials, messages and photos in THIS browser. This cannot be undone.')) {
-    return;
-  }
+  if (!window.confirm('Reset admin access?\n\nThis deletes the passcode AND all locally stored inquiries, trials, messages and photos in THIS browser. This cannot be undone.')) return;
   AdminAuth.reset();
-  Object.keys(STORAGE).forEach(function (k) {
+  Object.keys(STORAGE).forEach(k => {
     try { localStorage.removeItem(STORAGE[k]); } catch (err) { /* ignore */ }
   });
+  renderPublicGalleryPhotos();
   showToast('Admin access reset. Set a new passcode.');
   showAdminView('setup');
 }
 
-const adminPassInput = document.getElementById('admin-pass');
-if (adminPassInput) {
-  adminPassInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') adminLogin();
-  });
-}
-const adminPassConfirmInput = document.getElementById('admin-pass-confirm');
-if (adminPassConfirmInput) {
-  adminPassConfirmInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') adminProvision();
-  });
-}
+document.getElementById('admin-pass')?.addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
+document.getElementById('admin-pass-confirm')?.addEventListener('keydown', e => { if (e.key === 'Enter') adminProvision(); });
 
 function loadAdminData() {
   loadAdminInquiries();
   loadAdminTrials();
   loadAdminPhotos();
   updateAdminStats();
+  if (typeof refreshAdminMemberList === 'function') refreshAdminMemberList();
+  if (typeof refreshAdminMemberStats === 'function') refreshAdminMemberStats();
 }
 
 function updateAdminStats() {
@@ -710,7 +666,6 @@ function updateAdminStats() {
   const totalInqEl = document.getElementById('total-inquiries');
   const totalTriEl = document.getElementById('total-trials');
   const totalMsgEl = document.getElementById('total-messages');
-  
   if (totalInqEl) totalInqEl.textContent = inq.length + msg.length;
   if (totalTriEl) totalTriEl.textContent = tri.length;
   if (totalMsgEl) totalMsgEl.textContent = msg.length;
@@ -719,12 +674,10 @@ function updateAdminStats() {
 function loadAdminInquiries() {
   const inqList = document.getElementById('inquiries-list');
   if (!inqList) return;
-  
   const inquiries = [...getData(STORAGE.inquiries), ...getData(STORAGE.messages)];
   inquiries.sort((a, b) => b.id - a.id);
-  
   if (inquiries.length === 0) {
-    inqList.innerHTML = '<p style="color:var(--gray-mid);text-align:center;padding:20px;">No inquiries yet.</p>';
+    inqList.innerHTML = '<div class="member-empty">No inquiries yet.</div>';
     return;
   }
   inqList.innerHTML = inquiries.map(item => {
@@ -732,102 +685,121 @@ function loadAdminInquiries() {
     return `
     <div class="inquiry-item">
       <div class="badge">${escapeHtml(item.type)}</div>
-      <h4>${escapeHtml(item.name)} — ${escapeHtml(item.phone)}</h4>
+      <h4>${escapeHtml(item.name)} &mdash; ${escapeHtml(item.phone)}</h4>
       <p>
-        ${item.email ? '📧 ' + escapeHtml(item.email) + '<br>' : ''}
-        ${item.plan ? '📋 Plan: ' + escapeHtml(item.plan) + '<br>' : ''}
-        ${item.goal ? '🎯 Goal: ' + escapeHtml(item.goal) + '<br>' : ''}
-        ${item.interest ? '💡 Interest: ' + escapeHtml(item.interest) + '<br>' : ''}
-        ${item.message ? '💬 ' + escapeHtml(item.message) + '<br>' : ''}
-        ${item.note ? '📝 ' + escapeHtml(item.note) + '<br>' : ''}
-        <small style="color:var(--orange-light)">🕐 ${escapeHtml(item.timestamp)}</small>
+        ${item.email ? 'Email: ' + escapeHtml(item.email) + '<br>' : ''}
+        ${item.plan ? 'Plan: ' + escapeHtml(item.plan) + '<br>' : ''}
+        ${item.goal ? 'Goal: ' + escapeHtml(item.goal) + '<br>' : ''}
+        ${item.interest ? 'Topic: ' + escapeHtml(item.interest) + '<br>' : ''}
+        ${item.message ? escapeHtml(item.message) + '<br>' : ''}
+        ${item.note ? escapeHtml(item.note) + '<br>' : ''}
+        <small>${escapeHtml(item.timestamp)}</small>
       </p>
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <a href="https://wa.me/${phoneDigits}" target="_blank" rel="noopener noreferrer" style="color:#25D366;font-size:0.8rem;text-decoration:none;background:rgba(37,211,102,0.1);padding:6px 12px;border-radius:6px;border:1px solid rgba(37,211,102,0.2);">
-          <i class="fab fa-whatsapp"></i> WhatsApp
-        </a>
-        <a href="tel:${escapeHtml(item.phone)}" style="color:var(--orange-light);font-size:0.8rem;text-decoration:none;background:rgba(247,123,0,0.1);padding:6px 12px;border-radius:6px;border:1px solid rgba(247,123,0,0.2);">
-          <i class="fas fa-phone"></i> Call
-        </a>
+      <div class="inquiry-actions">
+        <a href="https://wa.me/${phoneDigits}" target="_blank" rel="noopener noreferrer"><button type="button"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</button></a>
+        <a href="tel:${escapeHtml(sanitizeTel(item.phone))}"><button type="button"><i class="fas fa-phone" aria-hidden="true"></i> Call</button></a>
       </div>
-    </div>
-  `;
+    </div>`;
   }).join('');
 }
 
 function loadAdminTrials() {
   const triList = document.getElementById('trials-list');
   if (!triList) return;
-  
   const trials = getData(STORAGE.trials);
-  
   if (trials.length === 0) {
-    triList.innerHTML = '<p style="color:var(--gray-mid);text-align:center;padding:20px;">No trial bookings yet.</p>';
+    triList.innerHTML = '<div class="member-empty">No trial bookings yet.</div>';
     return;
   }
   triList.innerHTML = trials.map(item => {
     const phoneDigits = String(item.phone || '').replace(/[^0-9]/g, '');
     return `
     <div class="inquiry-item">
-      <div class="badge">Trial - ${escapeHtml(item.class || 'Not selected')}</div>
-      <h4>${escapeHtml(item.name)} — ${escapeHtml(item.phone)}</h4>
+      <div class="badge">Trial &middot; ${escapeHtml(item.class || 'General')}</div>
+      <h4>${escapeHtml(item.name)} &mdash; ${escapeHtml(item.phone)}</h4>
       <p>
-        ${item.email ? '📧 ' + escapeHtml(item.email) + '<br>' : ''}
-        📅 ${escapeHtml(item.date || 'Date not set')} at ${escapeHtml(item.time)}<br>
-        ${item.note ? '📝 ' + escapeHtml(item.note) + '<br>' : ''}
-        <small style="color:var(--orange-light)">🕐 ${escapeHtml(item.timestamp)}</small>
+        ${item.email ? 'Email: ' + escapeHtml(item.email) + '<br>' : ''}
+        Slot: ${escapeHtml(item.date || 'Date not set')} at ${escapeHtml(item.time)}<br>
+        ${item.note ? escapeHtml(item.note) + '<br>' : ''}
+        <small>${escapeHtml(item.timestamp)}</small>
       </p>
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <a href="https://wa.me/${phoneDigits}" target="_blank" rel="noopener noreferrer" style="color:#25D366;font-size:0.8rem;text-decoration:none;background:rgba(37,211,102,0.1);padding:6px 12px;border-radius:6px;border:1px solid rgba(37,211,102,0.2);">
-          <i class="fab fa-whatsapp"></i> WhatsApp
-        </a>
-        <a href="tel:${escapeHtml(item.phone)}" style="color:var(--orange-light);font-size:0.8rem;text-decoration:none;background:rgba(247,123,0,0.1);padding:6px 12px;border-radius:6px;border:1px solid rgba(247,123,0,0.2);">
-          <i class="fas fa-phone"></i> Call
-        </a>
+      <div class="inquiry-actions">
+        <a href="https://wa.me/${phoneDigits}" target="_blank" rel="noopener noreferrer"><button type="button"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</button></a>
+        <a href="tel:${escapeHtml(sanitizeTel(item.phone))}"><button type="button"><i class="fas fa-phone" aria-hidden="true"></i> Call</button></a>
       </div>
-    </div>
-  `;
+    </div>`;
   }).join('');
 }
 
-function switchAdminTab(tab, element) {
-  // Defensive: accept either the clicked button element or the event object.
-  // The inline handlers used to pass `event` (an Event instance, which has no
-  // classList) — that threw a TypeError after all sections were already
-  // hidden, blanking out the dashboard. Passing `this` from the HTML is best.
-  const btn = element instanceof Event ? element.currentTarget : element;
-
-  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
-
-  if (btn) btn.classList.add('active');
-  const section = document.getElementById('admin-' + tab);
-  if (section) section.style.display = 'block';
-
-  if (tab === 'gallery') loadAdminPhotos();
-}
-
-/* ===== PHOTO UPLOAD ===== */
-/* Upload hardening (client-side; the browser is the only "server"):
-   - Never trust file.name or file.type: verify magic bytes.
-   - Reject non-raster images (SVG can carry script).
-   - Cap per-file size and total count (localStorage is ~5MB).
-   - Render the grid with DOM APIs (textContent/setAttribute) so a
-     crafted filename can never inject HTML/attributes (stored XSS). */
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB per photo
-const MAX_PHOTOS = 20;                   // total photos kept
-
-function readMagicBytes(file) {
-  return file.slice(0, 16).arrayBuffer().then(function (buf) {
-    return new Uint8Array(buf);
+function filterAdminList(containerId, query) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const q = String(query || '').trim().toLowerCase();
+  container.querySelectorAll('.inquiry-item, .member-admin-row').forEach(row => {
+    row.style.display = !q || row.textContent.toLowerCase().includes(q) ? '' : 'none';
   });
 }
 
+function exportAdminCsv(kind) {
+  let rows = [];
+  if (kind === 'inquiries') rows = [...getData(STORAGE.inquiries), ...getData(STORAGE.messages)];
+  else if (kind === 'trials') rows = getData(STORAGE.trials);
+  else if (kind === 'members') rows = getData(STORAGE.members).map(m => ({ id: m.id, name: m.name, email: m.email, phone: m.phone, plan: m.plan, amount: m.amount, nextDueDate: m.nextDueDate }));
+
+  if (!rows.length) {
+    showToast('⚠️ Nothing to export yet.');
+    return;
+  }
+  const headers = [...new Set(rows.flatMap(r => Object.keys(r)))];
+  const csv = [headers.map(sanitizeCsvCell).join(','), ...rows.map(r => headers.map(h => sanitizeCsvCell(r[h])).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ironforge-${kind}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported ' + kind + ' CSV.');
+}
+
+function clearData(type) {
+  if (confirm('Are you sure you want to clear all ' + type + '?')) {
+    localStorage.removeItem(STORAGE[type]);
+    if (type === 'inquiries') loadAdminInquiries();
+    if (type === 'trials') loadAdminTrials();
+    updateAdminStats();
+    showToast('Data cleared.');
+  }
+}
+
+function switchAdminTab(tab, element) {
+  const btn = element instanceof Event ? element.currentTarget : element;
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-section').forEach(s => { s.hidden = true; });
+  if (btn) btn.classList.add('active');
+  const section = document.getElementById('admin-' + tab);
+  if (section) section.hidden = false;
+  if (tab === 'gallery') loadAdminPhotos();
+}
+
+document.addEventListener('click', (event) => {
+  const actionButton = event.target.closest('[data-member-action]');
+  if (actionButton) handleMemberDashboardAction({ target: actionButton });
+});
+
+/* ===== PHOTO UPLOAD & PUBLIC GALLERY INTEGRATION ===== */
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const MAX_PHOTOS = 20;
+
+function readMagicBytes(file) {
+  return file.slice(0, 16).arrayBuffer().then(buf => new Uint8Array(buf));
+}
+
 function readFileAsDataURL(file) {
-  return new Promise(function (resolve, reject) {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = function () { resolve(reader.result); };
-    reader.onerror = function () { reject(reader.error || new Error('Read failed')); };
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error('Read failed'));
     reader.readAsDataURL(file);
   });
 }
@@ -835,7 +807,7 @@ function readFileAsDataURL(file) {
 async function uploadPhotos(e) {
   const input = e.target;
   const files = Array.from(input.files || []);
-  input.value = ''; // allow re-selecting the same file later
+  input.value = '';
   if (files.length === 0) return;
 
   const photos = getData(STORAGE.photos);
@@ -853,8 +825,7 @@ async function uploadPhotos(e) {
     }
     try {
       const magic = await readMagicBytes(file);
-      const type = sniffImageType(magic);
-      if (!type) {
+      if (!sniffImageType(magic)) {
         rejected.push(file.name + ': not a supported image (png/jpg/gif/webp)');
         continue;
       }
@@ -874,7 +845,8 @@ async function uploadPhotos(e) {
     try {
       localStorage.setItem(STORAGE.photos, JSON.stringify(photos));
       loadAdminPhotos();
-      showToast('✅ ' + accepted + ' photo(s) added' + (rejected.length ? ' — ' + rejected.length + ' skipped.' : '!'));
+      renderPublicGalleryPhotos();
+      showToast(accepted + ' photo(s) added' + (rejected.length ? ' — ' + rejected.length + ' skipped.' : '.'));
     } catch (err) {
       showToast('⚠️ Storage full — upload fewer or smaller photos.');
       loadAdminPhotos();
@@ -888,33 +860,23 @@ function loadAdminPhotos() {
   const photos = getData(STORAGE.photos);
   const grid = document.getElementById('admin-photos');
   if (!grid) return;
-
-  // Rebuild exclusively with DOM APIs — no innerHTML with dynamic data.
   grid.textContent = '';
 
-  const visible = photos.filter(function (p) {
-    // Skip entries with tampered or legacy-invalid sources.
-    return p && isValidImageDataUrl(p.src);
-  });
-
+  const visible = photos.filter(p => p && isValidImageDataUrl(p.src));
   if (visible.length === 0) {
     const p = document.createElement('p');
-    p.style.color = 'var(--gray-mid)';
-    p.style.fontSize = '0.875rem';
-    p.textContent = photos.length
-      ? 'No displayable photos (invalid or corrupted entries were skipped).'
-      : 'No photos uploaded yet.';
+    p.className = 'member-empty';
+    p.textContent = photos.length ? 'No displayable photos (invalid entries skipped).' : 'No photos uploaded yet.';
     grid.appendChild(p);
     return;
   }
 
-  visible.forEach(function (p) {
+  visible.forEach(p => {
     const item = document.createElement('div');
     item.className = 'admin-photo-item';
-
     const img = document.createElement('img');
-    img.setAttribute('src', p.src); // allowlisted data: URL only
-    img.setAttribute('alt', clampText(p.name, 120)); // text-safe alt
+    img.setAttribute('src', p.src);
+    img.setAttribute('alt', clampText(p.name, 120));
     img.setAttribute('loading', 'lazy');
 
     const btn = document.createElement('button');
@@ -924,7 +886,7 @@ function loadAdminPhotos() {
     const icon = document.createElement('i');
     icon.className = 'fas fa-times';
     btn.appendChild(icon);
-    btn.addEventListener('click', function () { deletePhoto(p.id); });
+    btn.addEventListener('click', () => deletePhoto(p.id));
 
     item.appendChild(img);
     item.appendChild(btn);
@@ -936,37 +898,88 @@ function deletePhoto(id) {
   const photos = getData(STORAGE.photos).filter(p => p.id !== id);
   localStorage.setItem(STORAGE.photos, JSON.stringify(photos));
   loadAdminPhotos();
+  renderPublicGalleryPhotos();
   showToast('Photo deleted.');
 }
 
-/* ===== WHATSAPP ===== */
-function openWhatsApp(number) {
-  const msg = encodeURIComponent("Hello IRONFORGE! I'm interested in your gym services. Can you help me?");
-  const destination = String(number || window.IRONFORGE_CONFIG?.gymWhatsApp || '').replace(/\D/g, '');
-  if (!destination) {
-    showToast('WhatsApp contact is not configured yet.');
-    return;
-  }
-  window.open(`https://wa.me/${destination}?text=${msg}`, '_blank', 'noopener,noreferrer');
+function renderPublicGalleryPhotos() {
+  const grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+  grid.querySelectorAll('[data-uploaded-photo="true"]').forEach(el => el.remove());
+
+  const photos = getData(STORAGE.photos).filter(p => p && isValidImageDataUrl(p.src));
+  photos.forEach(p => {
+    const item = document.createElement('div');
+    item.className = 'gallery-item reveal visible';
+    item.dataset.category = 'strength';
+    item.dataset.uploadedPhoto = 'true';
+    item.setAttribute('role', 'button');
+    item.setAttribute('tabindex', '0');
+    const safeTitle = clampText(p.name.replace(/\.[^.]+$/, ''), 60) || 'Gym Photo';
+    item.setAttribute('aria-label', 'Open ' + safeTitle + ' photo');
+    item.addEventListener('click', () => openLightbox(item));
+
+    const img = document.createElement('img');
+    img.setAttribute('src', p.src);
+    img.setAttribute('alt', safeTitle);
+    img.setAttribute('loading', 'lazy');
+
+    const overlay = document.createElement('div');
+    overlay.className = 'gallery-overlay';
+    const icon = document.createElement('i');
+    icon.className = 'fas fa-expand';
+    icon.setAttribute('aria-hidden', 'true');
+    const span = document.createElement('span');
+    span.textContent = safeTitle;
+    overlay.appendChild(icon);
+    overlay.appendChild(span);
+
+    item.appendChild(img);
+    item.appendChild(overlay);
+    grid.appendChild(item);
+  });
 }
 
 /* ===== GALLERY LIGHTBOX ===== */
+let currentLightboxIndex = -1;
+
+function getVisibleGalleryItems() {
+  return [...document.querySelectorAll('#galleryGrid .gallery-item:not(.is-hidden)')];
+}
+
 function openLightbox(el) {
+  const items = getVisibleGalleryItems();
+  currentLightboxIndex = items.indexOf(el);
   const img = el.querySelector('img');
   const caption = el.querySelector('.gallery-overlay span');
   const lightboxImg = document.getElementById('lightbox-img');
   const lightboxCaption = document.getElementById('lightbox-caption');
   const lightbox = document.getElementById('lightbox');
-  
+
   if (img && lightboxImg) lightboxImg.src = img.src;
   if (caption && lightboxCaption) lightboxCaption.textContent = caption.textContent;
   if (lightbox) {
     lastLightboxTrigger = el;
     lightbox.classList.add('active');
-    lightbox.setAttribute('role', 'dialog'); lightbox.setAttribute('aria-modal', 'true'); lightbox.setAttribute('aria-labelledby', 'lightbox-caption');
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-labelledby', 'lightbox-caption');
     document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => lightbox.querySelector('button')?.focus());
+    requestAnimationFrame(() => lightbox.querySelector('.lightbox-close')?.focus());
   }
+}
+
+function stepLightbox(delta) {
+  const items = getVisibleGalleryItems();
+  if (!items.length) return;
+  currentLightboxIndex = (currentLightboxIndex + delta + items.length) % items.length;
+  const target = items[currentLightboxIndex];
+  const img = target.querySelector('img');
+  const caption = target.querySelector('.gallery-overlay span');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  if (img && lightboxImg) lightboxImg.src = img.src;
+  if (caption && lightboxCaption) lightboxCaption.textContent = caption.textContent;
 }
 
 function closeLightbox() {
@@ -980,6 +993,7 @@ function closeLightbox() {
 }
 
 /* ===== TOAST ===== */
+let toastTimer = null;
 function showToast(msg) {
   const toast = document.getElementById('toast');
   const toastMsg = document.getElementById('toast-msg');
@@ -991,107 +1005,245 @@ function showToast(msg) {
     icon.className = isError ? 'fas fa-circle-exclamation' : 'fas fa-circle-check';
     icon.setAttribute('aria-hidden', 'true');
   }
-  if (toast) toast.dataset.state = isError ? 'error' : 'success';
   if (toast) {
+    toast.dataset.state = isError ? 'error' : 'success';
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 4000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
   }
 }
 
-/* ===== TILT EFFECT ON CARDS ===== */
-document.querySelectorAll('.program-card, .trainer-card, .feature-card').forEach(card => {
-  card.addEventListener('mousemove', (e) => {
-    const rect = card.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-8px)`;
-  });
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = '';
-    card.style.transition = 'transform 0.5s ease';
-    setTimeout(() => { card.style.transition = ''; }, 500);
-  });
-});
+/* ===== HERO LIVE FLOOR STATUS ===== */
+function updateHeroFloorStatus() {
+  const statusEl = document.getElementById('hero-open-status');
+  const hoursEl = document.getElementById('hero-today-hours');
+  const classEl = document.getElementById('hero-next-class');
+  const metaEl = document.getElementById('hero-next-meta');
+  const bookBtn = document.getElementById('hero-next-book-btn');
+  if (!statusEl || !classEl || !metaEl || !bookBtn) return;
 
-/* ===== ACTIVE NAV LINK ===== */
-const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun .. 6=Sat
+  const hour = now.getHours() + now.getMinutes() / 60;
+  const isWeekend = day === 0 || day === 6;
+  const openHr = isWeekend ? 6 : 5;
+  const closeHr = isWeekend ? 22 : 23;
+  const isOpen = hour >= openHr && hour < closeHr;
 
-window.addEventListener('scroll', () => {
-  const scrollY = window.scrollY + 150;
-  sections.forEach(section => {
-    const sectionTop = section.offsetTop;
-    const sectionHeight = section.offsetHeight;
-    const sectionId = section.getAttribute('id');
-    if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-      navLinks.forEach(link => {
-        link.classList.remove('active-link');
-        if (link.getAttribute('href') === '#' + sectionId) {
-          link.classList.add('active-link');
-        }
-      });
+  statusEl.textContent = isOpen ? 'Open Now' : 'Closed';
+  statusEl.classList.toggle('closed', !isOpen);
+  if (hoursEl) hoursEl.textContent = isWeekend ? '6:00 AM – 10:00 PM' : '5:00 AM – 11:00 PM';
+
+  const weeklyClasses = {
+    0: [{ hr: 9, time: '9:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' }],
+    1: [
+      { hr: 6, time: '6:00 AM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
+      { hr: 9, time: '9:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
+      { hr: 18, time: '6:00 PM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
+      { hr: 20, time: '8:00 PM', name: 'HIIT Blast', coach: 'Rajan Sharma' },
+    ],
+    2: [
+      { hr: 6, time: '6:00 AM', name: 'HIIT Blast', coach: 'Rajan Sharma' },
+      { hr: 9, time: '9:00 AM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
+      { hr: 18, time: '6:00 PM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
+      { hr: 20, time: '8:00 PM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
+    ],
+    3: [
+      { hr: 6, time: '6:00 AM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
+      { hr: 9, time: '9:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
+      { hr: 18, time: '6:00 PM', name: 'HIIT Blast', coach: 'Rajan Sharma' },
+      { hr: 20, time: '8:00 PM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
+    ],
+    4: [
+      { hr: 6, time: '6:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
+      { hr: 9, time: '9:00 AM', name: 'HIIT Blast', coach: 'Rajan Sharma' },
+      { hr: 18, time: '6:00 PM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
+      { hr: 20, time: '8:00 PM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
+    ],
+    5: [
+      { hr: 6, time: '6:00 AM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
+      { hr: 9, time: '9:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
+      { hr: 18, time: '6:00 PM', name: 'HIIT Blast', coach: 'Arjun Mehta' },
+      { hr: 20, time: '8:00 PM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
+    ],
+    6: [
+      { hr: 6, time: '6:00 AM', name: 'HIIT Blast', coach: 'Arjun Mehta' },
+      { hr: 9, time: '9:00 AM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
+      { hr: 18, time: '6:00 PM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
+      { hr: 20, time: '8:00 PM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
+    ],
+  };
+
+  const todaySlots = weeklyClasses[day] || weeklyClasses[1];
+  let nextSlot = todaySlots.find(s => s.hr > hour);
+  let dayPrefix = 'Today';
+  if (!nextSlot) {
+    const tomorrowSlots = weeklyClasses[(day + 1) % 7] || weeklyClasses[1];
+    nextSlot = tomorrowSlots[0];
+    dayPrefix = 'Tomorrow';
+  }
+
+  classEl.textContent = nextSlot.name;
+  metaEl.textContent = `${dayPrefix} · ${nextSlot.time} · Coach ${nextSlot.coach}`;
+  bookBtn.dataset.program = nextSlot.name;
+  bookBtn.dataset.time = nextSlot.time;
+}
+
+/* ===== CENTRAL EVENT BINDING (CSP-STRICT, NO INLINE HANDLERS) ===== */
+function bindUiEvents() {
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+
+    // Modal backdrop close (unless inside modal content)
+    const stopPropEl = target.closest('[data-stop-propagation="true"]');
+    const closeModalEl = target.closest('[data-close-modal]');
+    if (closeModalEl && (!stopPropEl || closeModalEl.matches('button'))) {
+      closeModal(closeModalEl.dataset.closeModal);
+      return;
+    }
+
+    const closeLightboxEl = target.closest('[data-close-lightbox="true"]');
+    if (closeLightboxEl && (!stopPropEl || closeLightboxEl.matches('button'))) {
+      closeLightbox();
+      return;
+    }
+
+    const stepBtn = target.closest('[data-lightbox-step]');
+    if (stepBtn) {
+      stepLightbox(Number(stepBtn.dataset.lightboxStep) || 1);
+      return;
+    }
+
+    const actionEl = target.closest('[data-action]');
+    if (actionEl) {
+      const action = actionEl.dataset.action;
+      if (action === 'toggle-menu') toggleMenu();
+      else if (action === 'open-member') openMemberLoginModal();
+      else if (action === 'open-trial') openTrialModal(actionEl.dataset.program, actionEl.dataset.time);
+      else if (action === 'open-inquiry') openInquiryModal(actionEl.dataset.plan, actionEl.dataset.note);
+      else if (action === 'scroll-to') smoothScrollTo(actionEl.dataset.target);
+      else if (action === 'scroll-top') scrollToTop();
+      else if (action === 'copy-address') copyAddress();
+      else if (action === 'open-whatsapp') openWhatsApp();
+      else if (action === 'wa-contact') contactHandoffFromForm();
+      else if (action === 'wa-trial') trialHandoffFromForm();
+      else if (action === 'wa-inquiry') inquiryHandoffFromForm();
+      else if (action === 'member-logout') logoutMember();
+      else if (action === 'member-pay-self') markMemberPaid(getCurrentMember()?.id);
+      else if (action === 'member-switch-plan') switchMemberPlan();
+      else if (action === 'open-admin') openAdminPanel();
+      else if (action === 'admin-provision') adminProvision();
+      else if (action === 'admin-login') adminLogin();
+      else if (action === 'admin-reset') adminResetAccess();
+      else if (action === 'admin-change-pass') adminChangePasscode();
+      return;
+    }
+
+    const calcTabBtn = target.closest('[data-calc-tab]');
+    if (calcTabBtn) {
+      switchCalcTab(calcTabBtn.dataset.calcTab);
+      return;
+    }
+
+    const galleryFilterBtn = target.closest('[data-gallery-filter]');
+    if (galleryFilterBtn) {
+      filterGallery(galleryFilterBtn.dataset.galleryFilter, galleryFilterBtn);
+      return;
+    }
+
+    const scheduleFilterBtn = target.closest('[data-schedule-filter]');
+    if (scheduleFilterBtn) {
+      filterSchedule(scheduleFilterBtn.dataset.scheduleFilter, scheduleFilterBtn);
+      return;
+    }
+
+    const billingBtn = target.closest('[data-billing]');
+    if (billingBtn) {
+      setBillingCycle(billingBtn.dataset.billing, billingBtn);
+      return;
+    }
+
+    const memberAuthBtn = target.closest('[data-member-auth]');
+    if (memberAuthBtn) {
+      toggleMemberAuth(memberAuthBtn.dataset.memberAuth);
+      return;
+    }
+
+    const adminTabBtn = target.closest('[data-admin-tab]');
+    if (adminTabBtn) {
+      switchAdminTab(adminTabBtn.dataset.adminTab, adminTabBtn);
+      return;
+    }
+
+    const exportBtn = target.closest('[data-export-csv]');
+    if (exportBtn) {
+      exportAdminCsv(exportBtn.dataset.exportCsv);
+      return;
+    }
+
+    const clearBtn = target.closest('[data-clear-data]');
+    if (clearBtn) {
+      clearData(clearBtn.dataset.clearData);
+      return;
+    }
+
+    const faqBtn = target.closest('.faq-question');
+    if (faqBtn) {
+      toggleFaq(faqBtn);
+      return;
+    }
+
+    const galleryItem = target.closest('#galleryGrid .gallery-item');
+    if (galleryItem) {
+      openLightbox(galleryItem);
     }
   });
-});
 
-/* ===== PROGRAM HOVER GLOW ===== */
-document.querySelectorAll('.program-card').forEach(card => {
-  card.addEventListener('mouseenter', () => {
-    card.style.boxShadow = '0 30px 60px rgba(247,123,0,0.15)';
+  document.getElementById('calc-macros-form')?.addEventListener('submit', calculateMacros);
+  document.getElementById('calc-1rm-form')?.addEventListener('submit', calculateOneRepMax);
+  document.getElementById('contact-form')?.addEventListener('submit', submitInquiry);
+  document.getElementById('trial-form')?.addEventListener('submit', submitTrial);
+  document.getElementById('inquiry-form')?.addEventListener('submit', submitMembership);
+  document.getElementById('member-login-form')?.addEventListener('submit', handleMemberLogin);
+  document.getElementById('member-register-form')?.addEventListener('submit', handleMemberRegister);
+
+  document.getElementById('admin-inquiry-search')?.addEventListener('input', (e) => {
+    filterAdminList('inquiries-list', e.target.value);
   });
-  card.addEventListener('mouseleave', () => {
-    card.style.boxShadow = '';
+  document.getElementById('admin-member-search')?.addEventListener('input', (e) => {
+    filterAdminList('admin-members-list', e.target.value);
   });
-});
 
-/* ===== SMOOTH SCROLL FOR ALL ANCHOR LINKS ===== */
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', (e) => {
-    const target = anchor.getAttribute('href');
-    if (target && target.length > 1 && document.querySelector(target)) {
-      e.preventDefault();
-      smoothScrollTo(target);
-    }
+  document.getElementById('photo-upload-trigger')?.addEventListener('click', () => {
+    document.getElementById('photo-input')?.click();
   });
-});
+  document.getElementById('photo-input')?.addEventListener('change', uploadPhotos);
+}
 
-/* Newsletter capture is omitted until a delivery service is configured. */
-
-/* ===== DYNAMIC YEAR ===== */
+/* ===== INITIALIZATION ===== */
 document.addEventListener('DOMContentLoaded', () => {
+  bindUiEvents();
   const year = document.getElementById('copyright-year');
   if (year) year.textContent = String(new Date().getFullYear());
+
   const config = window.IRONFORGE_CONFIG || {};
-  document.querySelectorAll('[data-config="phone"]').forEach((link) => {
+  document.querySelectorAll('[data-config="phone"]').forEach(link => {
     if (config.contactPhone) {
       link.href = `tel:${config.contactPhone}`;
       link.textContent = config.contactPhone;
     }
   });
-  document.querySelectorAll('[data-config="email"]').forEach((link) => {
+  document.querySelectorAll('[data-config="email"]').forEach(link => {
     if (config.contactEmail) {
       link.href = `mailto:${config.contactEmail}`;
       link.textContent = config.contactEmail;
     }
   });
-});
 
-/* ===== MAGNETIC BUTTON EFFECT ===== */
-document.querySelectorAll('.btn-primary').forEach(btn => {
-  btn.addEventListener('mousemove', (e) => {
-    const rect = btn.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) * 0.3;
-    const y = (e.clientY - rect.top - rect.height / 2) * 0.3;
-    btn.style.transform = `translateY(-3px) translate(${x}px, ${y}px)`;
-  });
-  btn.addEventListener('mouseleave', () => {
-    btn.style.transform = '';
-  });
-});
-
-/* ===== INITIAL LOAD ===== */
-window.addEventListener('DOMContentLoaded', () => {
   revealOnScroll();
+  onScrollUpdate();
+  updateHeroFloorStatus();
+  renderPublicGalleryPhotos();
+  calculateMacros();
+  calculateOneRepMax();
 });
-
-

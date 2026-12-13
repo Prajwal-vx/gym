@@ -60,12 +60,30 @@ function getCurrentMember() {
   }
 }
 
+const VALID_PLANS = Object.freeze({
+  Starter: 1499,
+  Elite: 2999,
+  Champion: 4999,
+});
+
 function setCurrentMember(member) {
   if (!member) {
     localStorage.removeItem(STORAGE.memberSession);
     return;
   }
-  localStorage.setItem(STORAGE.memberSession, JSON.stringify(member));
+  const safeSession = {
+    id: member.id,
+    name: member.name,
+    email: member.email,
+    phone: member.phone,
+    plan: member.plan,
+    amount: member.amount,
+    lastPaymentDate: member.lastPaymentDate,
+    nextDueDate: member.nextDueDate,
+    createdAt: member.createdAt,
+    notifications: Array.isArray(member.notifications) ? member.notifications : [],
+  };
+  localStorage.setItem(STORAGE.memberSession, JSON.stringify(safeSession));
 }
 
 function getMemberStatus(member) {
@@ -75,13 +93,14 @@ function getMemberStatus(member) {
 
 async function getMemberByCredentials(email, phone, password) {
   const memberEmail = String(email || '').trim().toLowerCase();
-  const memberPhone = String(phone || '').trim();
+  const memberPhone = String(phone || '').trim().replace(/[^0-9]/g, '');
   const memberPassword = String(password || '').trim();
+  if (!memberEmail && !memberPhone) return null;
   const members = getData(STORAGE.members);
   const candidate = members.find(member => {
-    const matchesEmail = member.email && member.email.toLowerCase() === memberEmail;
-    const matchesPhone = member.phone && member.phone.replace(/[^0-9]/g, '') === memberPhone.replace(/[^0-9]/g, '');
-    return (matchesEmail || matchesPhone);
+    const matchesEmail = memberEmail && member.email && member.email.toLowerCase() === memberEmail;
+    const matchesPhone = memberPhone && member.phone && member.phone.replace(/[^0-9]/g, '') === memberPhone;
+    return matchesEmail || matchesPhone;
   });
   if (!candidate) return null;
 
@@ -135,7 +154,7 @@ function renderMemberDashboard() {
   const contact = document.getElementById('contact');
   if (contact && !document.getElementById('main-content')?.contains(panel)) contact.before(panel);
   if (!member) {
-    panel.style.display = 'none';
+    panel.hidden = true;
     return;
   }
   const status = getMemberStatus(member);
@@ -154,9 +173,11 @@ function renderMemberDashboard() {
   if (dueEl) dueEl.textContent = member.nextDueDate;
   if (amountEl) amountEl.textContent = formatCurrency(member.amount);
   if (balanceEl) balanceEl.textContent = status.state === 'overdue' ? 'Needs attention. Please settle the outstanding payment.' : status.message;
+  const planSelect = document.getElementById('member-plan-select');
+  if (planSelect) planSelect.value = member.plan || 'Elite';
   renderMemberNotifications(member);
-  const wasHidden = panel.style.display === 'none';
-  panel.style.display = 'block';
+  const wasHidden = panel.hidden;
+  panel.hidden = false;
   if (wasHidden) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
@@ -222,8 +243,8 @@ function openMemberLoginModal() {
 function toggleMemberAuth(mode) {
   const loginPanel = document.getElementById('member-login-panel');
   const registerPanel = document.getElementById('member-register-panel');
-  if (loginPanel) loginPanel.style.display = mode === 'login' ? 'block' : 'none';
-  if (registerPanel) registerPanel.style.display = mode === 'register' ? 'block' : 'none';
+  if (loginPanel) loginPanel.hidden = mode !== 'login';
+  if (registerPanel) registerPanel.hidden = mode !== 'register';
   document.getElementById('member-login-tab')?.setAttribute('aria-selected', String(mode === 'login'));
   document.getElementById('member-register-tab')?.setAttribute('aria-selected', String(mode === 'register'));
   document.getElementById('member-login-tab')?.classList.toggle('active', mode === 'login');
@@ -243,30 +264,46 @@ async function handleMemberLogin(event) {
   setCurrentMember(member);
   closeModal('authModal');
   renderMemberDashboard();
-  showToast('✅ Welcome back, ' + member.name + '!');
+  showToast('Welcome back, ' + member.name + '.');
 }
 
 async function handleMemberRegister(event) {
   event.preventDefault();
-  const name = document.getElementById('new-member-name')?.value || '';
-  const email = document.getElementById('new-member-email')?.value || '';
-  const phone = document.getElementById('new-member-phone')?.value || '';
-  const plan = document.getElementById('new-member-plan')?.value || 'Starter';
-  const password = document.getElementById('new-member-password')?.value || '';
-  if (!name || !email || !phone || !password) {
-    showToast('⚠️ Please enter full member details.');
+  const name = clampText(document.getElementById('new-member-name')?.value || '', 80);
+  const email = clampText(document.getElementById('new-member-email')?.value || '', 254);
+  const phone = clampText(document.getElementById('new-member-phone')?.value || '', 24);
+  const rawPlan = document.getElementById('new-member-plan')?.value || 'Starter';
+  const plan = Object.prototype.hasOwnProperty.call(VALID_PLANS, rawPlan) ? rawPlan : 'Starter';
+  const password = String(document.getElementById('new-member-password')?.value || '');
+  if (!name) {
+    showToast('⚠️ Please enter your full name.');
+    return;
+  }
+  if (!isValidEmail(email)) {
+    showToast('⚠️ Please enter a valid email address.');
+    return;
+  }
+  if (!isValidPhone(phone)) {
+    showToast('⚠️ Please enter a valid phone number.');
+    return;
+  }
+  if (password.trim().length < 8) {
+    showToast('⚠️ Password must be at least 8 characters.');
     return;
   }
 
   const members = getData(STORAGE.members);
-  const exists = members.find(member => member.email.toLowerCase() === email.toLowerCase() || member.phone.replace(/[^0-9]/g, '') === phone.replace(/[^0-9]/g, ''));
+  const phoneDigits = phone.replace(/[^0-9]/g, '');
+  const exists = members.find(member =>
+    (member.email && member.email.toLowerCase() === email.toLowerCase()) ||
+    (member.phone && member.phone.replace(/[^0-9]/g, '') === phoneDigits)
+  );
   if (exists) {
     showToast('⚠️ This member already exists. Please log in instead.');
     toggleMemberAuth('login');
     return;
   }
 
-  // Hash the password before storing
   let passwordHash = null;
   try {
     passwordHash = await hashMemberPassword(password.trim());
@@ -276,7 +313,7 @@ async function handleMemberRegister(event) {
     return;
   }
 
-  const amount = plan === 'Elite' ? 2999 : plan === 'Champion' ? 4999 : 1499;
+  const amount = VALID_PLANS[plan];
   const member = {
     id: Date.now(),
     name,
@@ -306,9 +343,10 @@ function sendMemberReminder(memberId) {
   const message = createPaymentReminderText(member.plan, member.amount, member.nextDueDate);
   member.notifications = [{ id: Date.now(), type: 'payment', message, createdAt: new Date().toISOString() }, ...(member.notifications || [])].slice(0, 6);
   localStorage.setItem(STORAGE.members, JSON.stringify(members));
+  if (getCurrentMember()?.id === member.id) setCurrentMember(member);
   renderMemberDashboard();
   refreshAdminMemberList();
-  showToast('📣 Reminder sent to ' + member.name + '.');
+  showToast('Reminder sent to ' + member.name + '.');
 }
 
 function markMemberPaid(memberId) {
@@ -320,9 +358,36 @@ function markMemberPaid(memberId) {
   member.nextDueDate = addDays(today, 30);
   member.notifications = [{ id: Date.now(), type: 'info', message: 'Payment received. Your membership is active until ' + member.nextDueDate + '.', createdAt: new Date().toISOString() }, ...(member.notifications || [])].slice(0, 6);
   localStorage.setItem(STORAGE.members, JSON.stringify(members));
+  if (getCurrentMember()?.id === member.id) setCurrentMember(member);
   renderMemberDashboard();
   refreshAdminMemberList();
-  showToast('✅ Payment recorded for ' + member.name + '.');
+  showToast('Payment recorded for ' + member.name + '.');
+}
+
+function switchMemberPlan() {
+  const current = getCurrentMember();
+  const select = document.getElementById('member-plan-select');
+  if (!current || !select) return;
+  const rawPlan = select.value;
+  if (!Object.prototype.hasOwnProperty.call(VALID_PLANS, rawPlan)) return;
+  const newPlan = rawPlan;
+  const newAmount = VALID_PLANS[newPlan];
+  const members = getData(STORAGE.members);
+  const member = members.find(item => item.id === current.id);
+  if (!member) return;
+  member.plan = newPlan;
+  member.amount = newAmount;
+  member.notifications = [{
+    id: Date.now(),
+    type: 'info',
+    message: 'Plan updated to ' + newPlan + ' (' + formatCurrency(newAmount) + '/mo).',
+    createdAt: new Date().toISOString(),
+  }, ...(member.notifications || [])].slice(0, 6);
+  localStorage.setItem(STORAGE.members, JSON.stringify(members));
+  setCurrentMember(member);
+  renderMemberDashboard();
+  refreshAdminMemberList();
+  showToast('Membership plan updated to ' + newPlan + '.');
 }
 
 function handleMemberDashboardAction(event) {
