@@ -1546,3 +1546,46 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Keep list controls and image placeholders stable while content loads. */
+html { scrollbar-gutter: stable; }
+.list-pagination:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--gray-mid);
+  font-size: 0.85rem;
+}
+.list-pagination button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--dark-3);
+  color: var(--white);
+  cursor: pointer;
+}
+.list-pagination button:disabled { opacity: 0.45; cursor: default; }
+.lightbox-like {
+  margin-top: 10px;
+  min-height: 40px;
+  min-width: 110px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--dark-3);
+  color: var(--white);
+  cursor: pointer;
+}
+.lightbox-like[aria-pressed="true"] { color: var(--orange-light); border-color: var(--orange); }
+.image-pending {
+  background: linear-gradient(100deg, var(--dark-3) 25%, var(--dark-2) 45%, var(--dark-3) 65%);
+  background-size: 200% 100%;
+  animation: image-placeholder 1.5s ease-in-out infinite;
+}
+@keyframes image-placeholder { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .image-pending { animation: none; }
+}

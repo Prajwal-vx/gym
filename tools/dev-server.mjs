@@ -14,6 +14,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createLatencyWindow, preferredEncoding, staticRepresentation } from './static-performance.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -39,7 +40,14 @@ const SECURITY_HEADERS = {
   'Cache-Control': 'no-store',
 };
 
+const latency = createLatencyWindow();
 const server = createServer(async (req, res) => {
+  const started = performance.now();
+  res.once('finish', () => {
+    const durationMs = Number((performance.now() - started).toFixed(2));
+    const p95Ms = latency.record(durationMs);
+    console.log(JSON.stringify({ event: 'http.request', method: req.method, path: (req.url || '/').split('?')[0], status: res.statusCode, durationMs, p95Ms }));
+  });
   try {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     // Exact-match lookup against the whitelist. Convert decoded backslashes
@@ -61,8 +69,22 @@ const server = createServer(async (req, res) => {
       res.end('Forbidden');
       return;
     }
-    const body = await readFile(absPath);
-    res.writeHead(200, { 'Content-Type': contentType, 'Content-Length': body.length, ...SECURITY_HEADERS });
+    const encoding = preferredEncoding(req.headers['accept-encoding']);
+    const { body, etag } = await staticRepresentation(absPath, encoding);
+    const responseHeaders = {
+      ...SECURITY_HEADERS,
+      'Cache-Control': contentType.startsWith('text/html') ? 'no-cache' : 'public, max-age=300',
+      'Content-Type': contentType,
+      'Vary': 'Accept-Encoding',
+      'ETag': etag,
+      ...(encoding === 'identity' ? {} : { 'Content-Encoding': encoding }),
+    };
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304, responseHeaders);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { ...responseHeaders, 'Content-Length': body.length });
     res.end(body);
   } catch (err) {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
@@ -70,6 +92,9 @@ const server = createServer(async (req, res) => {
   }
 });
 
+server.requestTimeout = 15000;
+server.headersTimeout = 10000;
+
 server.listen(PORT, HOST, () => {
-  console.log(`IRONFORGE dev server: http://${HOST}:${PORT} (loopback only — do not expose)`);
+  console.log(`IRONFORGE dev server: http://${HOST}:${server.address().port} (loopback only — do not expose)`);
 });

@@ -185,12 +185,17 @@ function refreshAdminMemberList() {
   const members = getData(STORAGE.members);
   const list = document.getElementById('admin-members-list');
   if (!list) return;
+  const page = adminPage('admin-members-list', members, ['name', 'email', 'phone', 'plan'], refreshAdminMemberList);
   if (!members.length) {
     list.innerHTML = '<div class="member-empty">No members yet.</div>';
     return;
   }
 
-  list.innerHTML = members.map(member => {
+  if (!page.items.length) {
+    list.innerHTML = '<div class="member-empty">No members match your search.</div>';
+    return;
+  }
+  list.innerHTML = page.items.map(member => {
     const status = getMemberStatus(member);
     return `
       <div class="member-admin-row">
@@ -409,6 +414,11 @@ window.addEventListener('load', async () => {
   await ensureMemberSeedData();
   refreshAllMemberData();
   toggleMemberAuth('login');
-  setInterval(refreshAllMemberData, 15000);
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === STORAGE.members || event.key === STORAGE.memberSession) refreshAllMemberData();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshAllMemberData();
+  });
 });
 

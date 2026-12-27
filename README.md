@@ -33,6 +33,21 @@ SECURITY.md              Threat model, security decisions, remaining risks
 
 ## Run
 
+### Performance features
+
+The local server negotiates Brotli and gzip, caches compressed responses in memory,
+and sends cache validators for browser reuse. HTML is revalidated on each visit.
+Request logs include duration and a rolling p95 for the last 1,000 requests.
+The dashboard displays 20 records per page and delays search updates by 250 ms.
+Gallery uploads may be converted to WebP when this reduces their size. Photo likes
+are saved in the current browser only.
+
+Run `npm run test:performance` to check compression, caching, latency calculations,
+and the local server together. These features operate on the static site and its
+browser-local data. The project has no shared API or database to paginate or query.
+Production queues, Redis, distributed tracing, backups, and scaling require a shared
+backend and deployment infrastructure.
+
 ```bash
 npm run serve     # local server at http://127.0.0.1:8080 (loopback only)
 ```

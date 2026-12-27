@@ -679,11 +679,16 @@ function loadAdminInquiries() {
   if (!inqList) return;
   const inquiries = [...getData(STORAGE.inquiries), ...getData(STORAGE.messages)];
   inquiries.sort((a, b) => b.id - a.id);
+  const page = adminPage('inquiries-list', inquiries, ['name', 'phone', 'email', 'type', 'plan', 'goal', 'interest', 'message', 'note'], loadAdminInquiries);
   if (inquiries.length === 0) {
     inqList.innerHTML = '<div class="member-empty">No inquiries yet.</div>';
     return;
   }
-  inqList.innerHTML = inquiries.map(item => {
+  if (!page.items.length) {
+    inqList.innerHTML = '<div class="member-empty">No inquiries match your search.</div>';
+    return;
+  }
+  inqList.innerHTML = page.items.map(item => {
     const phoneDigits = String(item.phone || '').replace(/[^0-9]/g, '');
     return `
     <div class="inquiry-item">
@@ -710,11 +715,12 @@ function loadAdminTrials() {
   const triList = document.getElementById('trials-list');
   if (!triList) return;
   const trials = getData(STORAGE.trials);
+  const page = adminPage('trials-list', trials, [], loadAdminTrials);
   if (trials.length === 0) {
     triList.innerHTML = '<div class="member-empty">No trial bookings yet.</div>';
     return;
   }
-  triList.innerHTML = trials.map(item => {
+  triList.innerHTML = page.items.map(item => {
     const phoneDigits = String(item.phone || '').replace(/[^0-9]/g, '');
     return `
     <div class="inquiry-item">
@@ -734,13 +740,51 @@ function loadAdminTrials() {
   }).join('');
 }
 
-function filterAdminList(containerId, query) {
+const adminPages = new Map();
+const ADMIN_PAGE_SIZE = 20;
+function adminPage(containerId, records, fields, render) {
   const container = document.getElementById(containerId);
-  if (!container) return;
-  const q = String(query || '').trim().toLowerCase();
-  container.querySelectorAll('.inquiry-item, .member-admin-row').forEach(row => {
-    row.style.display = !q || row.textContent.toLowerCase().includes(q) ? '' : 'none';
-  });
+  const searchId = { 'inquiries-list': 'admin-inquiry-search', 'admin-members-list': 'admin-member-search' }[containerId];
+  const query = (document.getElementById(searchId || '')?.value || '').trim().toLowerCase();
+  const matches = query ? records.filter(record => fields.some(field => String(record[field] || '').toLowerCase().includes(query))) : records;
+  const pages = Math.max(1, Math.ceil(matches.length / ADMIN_PAGE_SIZE));
+  const page = Math.min(adminPages.get(containerId) || 1, pages);
+  adminPages.set(containerId, page);
+  let controls = document.getElementById(containerId + '-pages');
+  if (!controls && container) {
+    controls = document.createElement('nav');
+    controls.id = containerId + '-pages';
+    controls.className = 'list-pagination';
+    controls.setAttribute('aria-label', 'List pages');
+    container.after(controls);
+  }
+  if (controls) {
+    controls.hidden = pages <= 1;
+    controls.replaceChildren();
+    if (pages > 1) {
+      const makeButton = (label, destination, disabled) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.disabled = disabled;
+        button.addEventListener('click', () => { adminPages.set(containerId, destination); render(); });
+        return button;
+      };
+      const status = document.createElement('span');
+      status.textContent = `Page ${page} of ${pages}`;
+      status.setAttribute('aria-live', 'polite');
+      controls.append(makeButton('Previous', page - 1, page === 1), status, makeButton('Next', page + 1, page === pages));
+    }
+  }
+  return { items: matches.slice((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE) };
+}
+
+function debounceListSearch(containerId, render) {
+  let timer;
+  return () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { adminPages.set(containerId, 1); render(); }, 250);
+  };
 }
 
 function exportAdminCsv(kind) {
@@ -807,6 +851,27 @@ function readFileAsDataURL(file) {
   });
 }
 
+async function optimizeGalleryPhoto(file, dataUrl) {
+  // Keep animated formats and existing WebP files unchanged.
+  if (!['image/jpeg', 'image/png'].includes(file.type)) return dataUrl;
+  try {
+    const image = new Image();
+    image.src = dataUrl;
+    await image.decode();
+    const scale = Math.min(1, 2000 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) return dataUrl;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const optimized = canvas.toDataURL('image/webp', 0.82);
+    return optimized.startsWith('data:image/webp;') && optimized.length < dataUrl.length ? optimized : dataUrl;
+  } catch {
+    return dataUrl;
+  }
+}
+
 async function uploadPhotos(e) {
   const input = e.target;
   const files = Array.from(input.files || []);
@@ -837,7 +902,8 @@ async function uploadPhotos(e) {
         rejected.push(file.name + ': invalid image data');
         continue;
       }
-      photos.push({ id: Date.now() + accepted, src: dataUrl, name: clampText(file.name, 120) });
+      const optimized = await optimizeGalleryPhoto(file, dataUrl);
+      photos.push({ id: Date.now() + accepted, src: optimized, name: clampText(file.name, 120) });
       accepted++;
     } catch (err) {
       rejected.push(file.name + ': could not be read');
@@ -916,6 +982,7 @@ function renderPublicGalleryPhotos() {
     item.className = 'gallery-item reveal visible';
     item.dataset.category = 'strength';
     item.dataset.uploadedPhoto = 'true';
+    item.dataset.photoId = String(p.id);
     item.setAttribute('role', 'button');
     item.setAttribute('tabindex', '0');
     const safeTitle = clampText(p.name.replace(/\.[^.]+$/, ''), 60) || 'Gym Photo';
@@ -945,6 +1012,38 @@ function renderPublicGalleryPhotos() {
 
 /* ===== GALLERY LIGHTBOX ===== */
 let currentLightboxIndex = -1;
+let currentPhotoKey = '';
+
+function readPhotoLikes() {
+  try {
+    const likes = JSON.parse(localStorage.getItem('ig_photo_likes') || '{}');
+    return likes && typeof likes === 'object' && !Array.isArray(likes) ? likes : {};
+  }
+  catch { return {}; }
+}
+
+function showPhotoLike(item) {
+  const all = [...document.querySelectorAll('#galleryGrid .gallery-item')];
+  currentPhotoKey = item.dataset.photoId ? 'upload-' + item.dataset.photoId : 'gallery-' + all.indexOf(item);
+  updatePhotoLikeButton(Boolean(readPhotoLikes()[currentPhotoKey]));
+}
+
+function updatePhotoLikeButton(liked) {
+  const button = document.getElementById('lightbox-like');
+  if (!button) return;
+  button.setAttribute('aria-pressed', String(liked));
+  button.textContent = liked ? '♥ Liked' : '♡ Like photo';
+}
+
+function togglePhotoLike() {
+  if (!currentPhotoKey) return;
+  const likes = readPhotoLikes();
+  const previous = Boolean(likes[currentPhotoKey]);
+  updatePhotoLikeButton(!previous);
+  likes[currentPhotoKey] = !previous;
+  try { localStorage.setItem('ig_photo_likes', JSON.stringify(likes)); }
+  catch { updatePhotoLikeButton(previous); showToast('Could not save your like.'); }
+}
 
 function getVisibleGalleryItems() {
   return [...document.querySelectorAll('#galleryGrid .gallery-item:not(.is-hidden)')];
@@ -953,6 +1052,7 @@ function getVisibleGalleryItems() {
 function openLightbox(el) {
   const items = getVisibleGalleryItems();
   currentLightboxIndex = items.indexOf(el);
+  showPhotoLike(el);
   const img = el.querySelector('img');
   const caption = el.querySelector('.gallery-overlay span');
   const lightboxImg = document.getElementById('lightbox-img');
@@ -977,6 +1077,7 @@ function stepLightbox(delta) {
   if (!items.length) return;
   currentLightboxIndex = (currentLightboxIndex + delta + items.length) % items.length;
   const target = items[currentLightboxIndex];
+  showPhotoLike(target);
   const img = target.querySelector('img');
   const caption = target.querySelector('.gallery-overlay span');
   const lightboxImg = document.getElementById('lightbox-img');
@@ -986,6 +1087,7 @@ function stepLightbox(delta) {
 }
 
 function closeLightbox() {
+  currentPhotoKey = '';
   const lightbox = document.getElementById('lightbox');
   if (lightbox) {
     lightbox.classList.remove('active');
@@ -1210,12 +1312,8 @@ function bindUiEvents() {
   document.getElementById('member-login-form')?.addEventListener('submit', handleMemberLogin);
   document.getElementById('member-register-form')?.addEventListener('submit', handleMemberRegister);
 
-  document.getElementById('admin-inquiry-search')?.addEventListener('input', (e) => {
-    filterAdminList('inquiries-list', e.target.value);
-  });
-  document.getElementById('admin-member-search')?.addEventListener('input', (e) => {
-    filterAdminList('admin-members-list', e.target.value);
-  });
+  document.getElementById('admin-inquiry-search')?.addEventListener('input', debounceListSearch('inquiries-list', loadAdminInquiries));
+  document.getElementById('admin-member-search')?.addEventListener('input', debounceListSearch('admin-members-list', () => refreshAdminMemberList()));
 
   document.getElementById('photo-upload-trigger')?.addEventListener('click', () => {
     document.getElementById('photo-input')?.click();
@@ -1226,6 +1324,14 @@ function bindUiEvents() {
 /* ===== INITIALIZATION ===== */
 document.addEventListener('DOMContentLoaded', () => {
   bindUiEvents();
+  document.getElementById('lightbox-like')?.addEventListener('click', togglePhotoLike);
+  document.querySelectorAll('img[loading="lazy"]').forEach(image => {
+    if (image.complete) return;
+    image.classList.add('image-pending');
+    const finish = () => image.classList.remove('image-pending');
+    image.addEventListener('load', finish, { once: true });
+    image.addEventListener('error', finish, { once: true });
+  });
   const year = document.getElementById('copyright-year');
   if (year) year.textContent = String(new Date().getFullYear());
 
