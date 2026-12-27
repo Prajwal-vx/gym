@@ -25,6 +25,8 @@ const {
   getMembershipStatus,
   createPaymentReminderText,
   createAdminAuth,
+  estimateOneRepMax,
+  calculateBarbellPlates,
 } = require('../js/security-utils.js');
 
 /* ---------- in-memory storage adapter for tests ---------- */
@@ -323,4 +325,29 @@ test('HTML pages enforce strict CSP without unsafe-inline or inline event handle
     assert.ok(!/\son(?:click|submit|input|change|load|error)=/i.test(html), file + ' must not contain inline on*= handlers');
     assert.ok(!/<style[\s>]/i.test(html), file + ' must not contain inline <style> tags');
   }
+});
+
+/* ================= Training & Barbell Plate Helpers ================= */
+
+test('estimateOneRepMax calculates Epley 1RM and handles 1-rep and invalid inputs', () => {
+  assert.equal(estimateOneRepMax(100, 1), 100);
+  assert.equal(estimateOneRepMax(100, 5), 117);
+  assert.equal(estimateOneRepMax(0, 5), 0);
+  assert.equal(estimateOneRepMax(-50, 5), 0);
+});
+
+test('calculateBarbellPlates computes calibrated plates per side accurately', () => {
+  const res100 = calculateBarbellPlates(100, 20, false);
+  assert.equal(res100.achievedKg, 100);
+  assert.deepEqual(res100.perSide, [25, 15]);
+  assert.equal(res100.remainderKg, 0);
+
+  const resCollars = calculateBarbellPlates(105, 20, true);
+  assert.equal(resCollars.collarKg, 5);
+  assert.equal(resCollars.achievedKg, 105);
+  assert.deepEqual(resCollars.perSide, [25, 15]);
+
+  const resEmpty = calculateBarbellPlates(15, 20, false);
+  assert.equal(resEmpty.achievedKg, 20);
+  assert.deepEqual(resEmpty.perSide, []);
 });

@@ -1589,3 +1589,270 @@ html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) {
   .image-pending { animation: none; }
 }
+
+/* ========== BARBELL PLATE LOADER & CALCULATOR ACTIONS ========== */
+.calc-mini-load {
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--dark-3);
+  color: var(--orange-light);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+.calc-mini-load:hover {
+  border-color: var(--orange);
+  background: var(--orange-subtle);
+}
+.calc-rec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.barbell-visual {
+  display: flex;
+  align-items: center;
+  min-height: 112px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-sm);
+  background: var(--dark);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+.barbell-shaft {
+  width: 84px;
+  min-width: 64px;
+  height: 14px;
+  background: linear-gradient(180deg, #b8bec7 0%, #6e7681 100%);
+  border-radius: 4px 0 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.barbell-shaft span {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--black);
+}
+.barbell-collar-inner {
+  width: 12px;
+  height: 28px;
+  background: #8f96a0;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.barbell-sleeve {
+  flex: 1;
+  min-width: 180px;
+  height: 20px;
+  background: linear-gradient(180deg, #c6ccd4 0%, #7d8590 100%);
+  border-radius: 0 4px 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 4px;
+}
+.bar-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--white);
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.plate-25 { width: 28px; height: 80px; background: #c92a2a; }
+.plate-20 { width: 26px; height: 74px; background: #1c7ed6; }
+.plate-15 { width: 24px; height: 66px; background: #e6a700; color: var(--black); }
+.plate-10 { width: 22px; height: 58px; background: #2b8a3e; }
+.plate-5 { width: 20px; height: 48px; background: #e9ecef; color: var(--black); }
+.plate-2_5 { width: 18px; height: 40px; background: #212529; }
+.plate-1_25 { width: 16px; height: 34px; background: #adb5bd; color: var(--black); font-size: 0.6rem; }
+.bar-collar-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 30px;
+  border-radius: 3px;
+  background: var(--orange);
+  color: var(--black);
+  font-size: 0.68rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* ========== TIMETABLE TODAY & SPOT RESERVATION ========== */
+.schedule-table th.is-today {
+  color: var(--orange-light);
+  border-bottom-color: var(--orange);
+}
+.schedule-table td.is-today {
+  background: rgba(247, 123, 0, 0.05);
+}
+.slot-cap {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  opacity: 0.78;
+}
+.class-slot.is-booked {
+  border-color: var(--orange);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+.class-slot.is-booked .slot-cap {
+  color: var(--orange-light);
+  opacity: 1;
+}
+
+/* ========== MEMBER PORTAL: PASS, BOOKINGS & PR TRACKER ========== */
+.member-pass-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.member-pass-id, .member-pass-access {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--dark-3);
+  border: 1px solid var(--border-strong);
+  color: var(--gray-light);
+}
+.member-pass-access {
+  border-color: rgba(72, 187, 120, 0.4);
+  color: #8be0ad;
+}
+.member-pass-access.is-limited {
+  border-color: rgba(255, 193, 7, 0.4);
+  color: #ffd166;
+}
+.member-training-grid {
+  margin-top: 20px;
+}
+.member-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.member-panel-head h3 { margin-bottom: 0; }
+.member-panel-link {
+  font-size: 0.82rem;
+  color: var(--orange-light);
+  text-decoration: none;
+  font-weight: 600;
+}
+.member-panel-sub {
+  font-size: 0.75rem;
+  color: var(--gray-mid);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.member-bookings-list, .member-prs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.member-booking-row, .member-pr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--dark);
+  border: 1px solid var(--border);
+}
+.member-booking-row strong, .member-pr-row strong {
+  display: block;
+  font-size: 0.92rem;
+}
+.member-booking-row small, .member-pr-row small {
+  font-size: 0.76rem;
+  color: var(--gray-mid);
+}
+.member-mini-btn {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  min-height: 32px;
+}
+.member-pr-form {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 0.6fr auto;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.member-pr-form select, .member-pr-form input {
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--dark);
+  color: var(--white);
+  font-size: 0.85rem;
+}
+.member-pr-form button {
+  padding: 8px 14px;
+  font-size: 0.82rem;
+}
+.member-pr-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.member-pr-1rm {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  color: var(--orange-light);
+}
+.member-pr-1rm small {
+  display: inline;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+}
+.member-pr-del {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gray-mid);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.member-pr-del:hover { color: var(--white); border-color: var(--orange); }
+.member-demo-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.member-demo-box > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.demo-fill-btn {
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .member-pr-form { grid-template-columns: 1fr 1fr; }
+  .member-pr-form select { grid-column: 1 / -1; }
+  .member-pr-form button { grid-column: 1 / -1; }
+  .member-demo-box { flex-direction: column; align-items: flex-start; }
+}

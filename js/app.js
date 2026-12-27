@@ -369,18 +369,22 @@ function openWhatsApp(number) {
 
 /* ===== TRAINING CALCULATORS ===== */
 function switchCalcTab(tab) {
-  const isMacros = tab === 'macros';
-  const macrosPanel = document.getElementById('calc-panel-macros');
-  const ormPanel = document.getElementById('calc-panel-1rm');
-  if (macrosPanel) macrosPanel.hidden = !isMacros;
-  if (ormPanel) ormPanel.hidden = isMacros;
-
-  const tabMacros = document.getElementById('calc-tab-macros');
-  const tabOrm = document.getElementById('calc-tab-1rm');
-  tabMacros?.classList.toggle('active', isMacros);
-  tabOrm?.classList.toggle('active', !isMacros);
-  tabMacros?.setAttribute('aria-selected', String(isMacros));
-  tabOrm?.setAttribute('aria-selected', String(!isMacros));
+  const panels = {
+    macros: document.getElementById('calc-panel-macros'),
+    '1rm': document.getElementById('calc-panel-1rm'),
+    plates: document.getElementById('calc-panel-plates'),
+  };
+  const tabs = {
+    macros: document.getElementById('calc-tab-macros'),
+    '1rm': document.getElementById('calc-tab-1rm'),
+    plates: document.getElementById('calc-tab-plates'),
+  };
+  Object.keys(panels).forEach(key => {
+    const active = key === tab;
+    if (panels[key]) panels[key].hidden = !active;
+    tabs[key]?.classList.toggle('active', active);
+    tabs[key]?.setAttribute('aria-selected', String(active));
+  });
 }
 
 function calculateMacros(e) {
@@ -426,7 +430,7 @@ function calculateOneRepMax(e) {
   const weight = Number(document.getElementById('orm-weight')?.value) || 100;
   const reps = Math.min(12, Math.max(1, Number(document.getElementById('orm-reps')?.value) || 5));
 
-  const oneRm = reps === 1 ? weight : Math.round(weight * (1 + reps / 30));
+  const oneRm = estimateOneRepMax(weight, reps);
   const roundTo2_5 = val => Math.round(val / 2.5) * 2.5;
   const heavy = roundTo2_5(oneRm * 0.85);
   const hypertrophy = roundTo2_5(oneRm * 0.75);
@@ -438,19 +442,76 @@ function calculateOneRepMax(e) {
   container.innerHTML = `
     <div class="calc-metrics-grid">
       <div class="calc-metric highlight"><span>Estimated 1RM (${escapeHtml(lift)})</span><strong>${oneRm} kg</strong></div>
-      <div class="calc-metric"><span>Strength (85% &middot; 3&ndash;5 reps)</span><strong>${heavy} kg</strong></div>
-      <div class="calc-metric"><span>Hypertrophy (75% &middot; 8&ndash;10 reps)</span><strong>${hypertrophy} kg</strong></div>
-      <div class="calc-metric"><span>Technique (65% &middot; 12+ reps)</span><strong>${volume} kg</strong></div>
+      <div class="calc-metric"><span>Strength (85% &middot; 3&ndash;5 reps)</span><strong>${heavy} kg</strong><button type="button" class="calc-mini-load" data-load-bar="${heavy}">Load on bar</button></div>
+      <div class="calc-metric"><span>Hypertrophy (75% &middot; 8&ndash;10 reps)</span><strong>${hypertrophy} kg</strong><button type="button" class="calc-mini-load" data-load-bar="${hypertrophy}">Load on bar</button></div>
+      <div class="calc-metric"><span>Technique (65% &middot; 12+ reps)</span><strong>${volume} kg</strong><button type="button" class="calc-mini-load" data-load-bar="${volume}">Load on bar</button></div>
     </div>
     <div class="calc-recommendation">
-      <p>Calculated with the Epley formula. Want a coach to spot and program your next cycle?</p>
-      <button type="button" class="btn-secondary" data-action="open-trial" data-program="Powerlifting &amp; Strength">Book Strength Trial</button>
+      <p>Calculated with the Epley formula. Save this benchmark to your Member Portal or book a coached strength session.</p>
+      <div class="calc-rec-actions">
+        <button type="button" class="btn-primary" data-save-pr="${escapeHtml(lift)}" data-save-weight="${weight}" data-save-reps="${reps}">Save as My PR</button>
+        <button type="button" class="btn-secondary" data-action="open-trial" data-program="Powerlifting &amp; Strength">Book Strength Trial</button>
+      </div>
+    </div>
+  `;
+}
+
+function loadWeightOnBarbell(weightKg) {
+  const input = document.getElementById('plate-target');
+  if (input) input.value = String(weightKg);
+  switchCalcTab('plates');
+  calculatePlateLoader();
+}
+
+function plateClassSuffix(kg) {
+  return String(kg).replace('.', '_');
+}
+
+function calculatePlateLoader(e) {
+  if (e) e.preventDefault();
+  const targetKg = Number(document.getElementById('plate-target')?.value) || 100;
+  const barKg = Number(document.getElementById('plate-bar')?.value) === 15 ? 15 : 20;
+  const useCollars = document.getElementById('plate-collars')?.value === '1';
+
+  const result = calculateBarbellPlates(targetKg, barKg, useCollars);
+  const container = document.getElementById('calc-plates-result');
+  if (!container) return;
+
+  const summary = result.perSide.length
+    ? result.perSide.map(p => `${p} kg`).join(' + ')
+    : 'Empty bar only';
+
+  const sleevePlates = result.perSide.map(p => `
+    <span class="bar-plate plate-${plateClassSuffix(p)}" title="${p} kg">${p}</span>
+  `).join('');
+
+  const exactNote = result.remainderKg > 0
+    ? `Closest loadable weight: <strong>${result.achievedKg} kg</strong> (${result.remainderKg} kg below target with 1.25 kg minimum plates).`
+    : `Exact load: <strong>${result.achievedKg} kg</strong> (${result.barKg} kg bar${result.collarKg ? ' + 5 kg collars' : ''}).`;
+
+  container.innerHTML = `
+    <div class="barbell-visual" aria-label="Barbell sleeve plate layout">
+      <div class="barbell-shaft"><span>${result.barKg} kg</span></div>
+      <div class="barbell-collar-inner"></div>
+      <div class="barbell-sleeve">${sleevePlates}${result.collarKg ? '<span class="bar-collar-lock" title="2.5 kg competition collar">C</span>' : ''}</div>
+    </div>
+    <div class="calc-metrics-grid">
+      <div class="calc-metric highlight"><span>Loaded Weight</span><strong>${result.achievedKg} kg</strong></div>
+      <div class="calc-metric"><span>Per Side</span><strong>${escapeHtml(summary)}</strong></div>
+      <div class="calc-metric"><span>Bar + Collars</span><strong>${result.barKg + result.collarKg} kg</strong></div>
+      <div class="calc-metric"><span>Plates / Side</span><strong>${result.perSide.length}</strong></div>
+    </div>
+    <div class="calc-recommendation">
+      <p>${exactNote}</p>
+      <button type="button" class="btn-secondary" data-action="open-trial" data-program="Powerlifting &amp; Strength">Try Our Eleiko Racks</button>
     </div>
   `;
 }
 
 /* ===== MEMBERSHIP BILLING TOGGLE ===== */
+let currentBillingCycle = 'monthly';
 function setBillingCycle(cycle, btn) {
+  currentBillingCycle = cycle || 'monthly';
   document.querySelectorAll('.billing-btn').forEach(b => b.classList.remove('active'));
   btn?.classList.add('active');
 
@@ -715,9 +776,13 @@ function loadAdminTrials() {
   const triList = document.getElementById('trials-list');
   if (!triList) return;
   const trials = getData(STORAGE.trials);
-  const page = adminPage('trials-list', trials, [], loadAdminTrials);
+  const page = adminPage('trials-list', trials, ['name', 'phone', 'email', 'class', 'date', 'time', 'note'], loadAdminTrials);
   if (trials.length === 0) {
     triList.innerHTML = '<div class="member-empty">No trial bookings yet.</div>';
+    return;
+  }
+  if (!page.items.length) {
+    triList.innerHTML = '<div class="member-empty">No trial bookings match your search.</div>';
     return;
   }
   triList.innerHTML = page.items.map(item => {
@@ -744,7 +809,7 @@ const adminPages = new Map();
 const ADMIN_PAGE_SIZE = 20;
 function adminPage(containerId, records, fields, render) {
   const container = document.getElementById(containerId);
-  const searchId = { 'inquiries-list': 'admin-inquiry-search', 'admin-members-list': 'admin-member-search' }[containerId];
+  const searchId = { 'inquiries-list': 'admin-inquiry-search', 'trials-list': 'admin-trial-search', 'admin-members-list': 'admin-member-search' }[containerId];
   const query = (document.getElementById(searchId || '')?.value || '').trim().toLowerCase();
   const matches = query ? records.filter(record => fields.some(field => String(record[field] || '').toLowerCase().includes(query))) : records;
   const pages = Math.max(1, Math.ceil(matches.length / ADMIN_PAGE_SIZE));
@@ -1194,6 +1259,42 @@ function updateHeroFloorStatus() {
   bookBtn.dataset.time = nextSlot.time;
 }
 
+/* ===== TIMETABLE: TODAY HIGHLIGHT & MEMBER SPOT RESERVATIONS ===== */
+function refreshTimetableUI() {
+  const table = document.querySelector('#schedule .schedule-table');
+  if (!table) return;
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const todayColIdx = new Date().getDay() === 0 ? 7 : new Date().getDay(); // Mon=1 .. Sun=7
+  const headers = [...table.querySelectorAll('thead th')];
+  headers.forEach((th, idx) => th.classList.toggle('is-today', idx === todayColIdx));
+
+  const member = typeof getCurrentMember === 'function' ? getCurrentMember() : null;
+  table.querySelectorAll('tbody tr').forEach(tr => {
+    const cells = [...tr.querySelectorAll('td')];
+    cells.forEach((td, idx) => {
+      td.classList.toggle('is-today', idx === todayColIdx);
+      const btn = td.querySelector('.class-slot[data-program]');
+      if (!btn || idx === 0) return;
+      const dayLabel = headers[idx]?.textContent?.trim() || dayNames[idx % 7];
+      btn.dataset.day = dayLabel;
+      const time = btn.dataset.time || '';
+      const program = btn.dataset.program || '';
+      const slotKey = typeof makeSlotKey === 'function' ? makeSlotKey(dayLabel, time, program) : `${dayLabel}|${time}|${program}`;
+      const bookedCount = typeof getSlotBookingCount === 'function' ? getSlotBookingCount(slotKey) : 0;
+      const isMine = member && typeof isMemberBooked === 'function' ? isMemberBooked(member.id, slotKey) : false;
+
+      btn.classList.toggle('is-booked', isMine);
+      let badge = btn.querySelector('.slot-cap');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'slot-cap';
+        btn.appendChild(badge);
+      }
+      badge.textContent = isMine ? 'Booked' : `${16 - bookedCount}/16 left`;
+    });
+  });
+}
+
 /* ===== CENTRAL EVENT BINDING (CSP-STRICT, NO INLINE HANDLERS) ===== */
 function bindUiEvents() {
   document.addEventListener('click', (event) => {
@@ -1224,8 +1325,25 @@ function bindUiEvents() {
       const action = actionEl.dataset.action;
       if (action === 'toggle-menu') toggleMenu();
       else if (action === 'open-member') openMemberLoginModal();
-      else if (action === 'open-trial') openTrialModal(actionEl.dataset.program, actionEl.dataset.time);
-      else if (action === 'open-inquiry') openInquiryModal(actionEl.dataset.plan, actionEl.dataset.note);
+      else if (action === 'open-trial') {
+        const isScheduleSlot = Boolean(actionEl.closest('#schedule .class-slot'));
+        const activeMember = typeof getCurrentMember === 'function' ? getCurrentMember() : null;
+        if (isScheduleSlot && activeMember && typeof toggleMemberClassBooking === 'function') {
+          toggleMemberClassBooking(actionEl.dataset.day || 'Today', actionEl.dataset.time || '', actionEl.dataset.program || '');
+        } else {
+          openTrialModal(actionEl.dataset.program, actionEl.dataset.time);
+        }
+      }
+      else if (action === 'open-inquiry') {
+        const plan = actionEl.dataset.plan;
+        let note = actionEl.dataset.note;
+        if (!note && plan && currentBillingCycle !== 'monthly') {
+          const card = actionEl.closest('.plan-card[data-monthly]');
+          const price = card?.querySelector('.price-val')?.textContent || '';
+          note = `Interested in ${currentBillingCycle} billing${price ? ` (₹${price}/mo)` : ''}.`;
+        }
+        openInquiryModal(plan, note);
+      }
       else if (action === 'scroll-to') smoothScrollTo(actionEl.dataset.target);
       else if (action === 'scroll-top') scrollToTop();
       else if (action === 'copy-address') copyAddress();
@@ -1236,11 +1354,43 @@ function bindUiEvents() {
       else if (action === 'member-logout') logoutMember();
       else if (action === 'member-pay-self') markMemberPaid(getCurrentMember()?.id);
       else if (action === 'member-switch-plan') switchMemberPlan();
+      else if (action === 'fill-demo-member') fillDemoMemberCredentials();
       else if (action === 'open-admin') openAdminPanel();
       else if (action === 'admin-provision') adminProvision();
       else if (action === 'admin-login') adminLogin();
       else if (action === 'admin-reset') adminResetAccess();
       else if (action === 'admin-change-pass') adminChangePasscode();
+      return;
+    }
+
+    const loadBarBtn = target.closest('[data-load-bar]');
+    if (loadBarBtn) {
+      loadWeightOnBarbell(loadBarBtn.dataset.loadBar);
+      return;
+    }
+
+    const savePrBtn = target.closest('[data-save-pr]');
+    if (savePrBtn) {
+      const activeMember = typeof getCurrentMember === 'function' ? getCurrentMember() : null;
+      if (!activeMember) {
+        showToast('Log in to the Member Portal to save PRs.');
+        openMemberLoginModal();
+      } else {
+        saveMemberPr(savePrBtn.dataset.savePr, savePrBtn.dataset.saveWeight, savePrBtn.dataset.saveReps);
+      }
+      return;
+    }
+
+    const cancelBookingBtn = target.closest('[data-cancel-booking]');
+    if (cancelBookingBtn) {
+      const [day, time, program] = String(cancelBookingBtn.dataset.cancelBooking || '').split('|');
+      if (day && program) toggleMemberClassBooking(day, time, program);
+      return;
+    }
+
+    const deletePrBtn = target.closest('[data-delete-pr]');
+    if (deletePrBtn) {
+      deleteMemberPr(deletePrBtn.dataset.deletePr);
       return;
     }
 
@@ -1306,13 +1456,16 @@ function bindUiEvents() {
 
   document.getElementById('calc-macros-form')?.addEventListener('submit', calculateMacros);
   document.getElementById('calc-1rm-form')?.addEventListener('submit', calculateOneRepMax);
+  document.getElementById('calc-plates-form')?.addEventListener('submit', calculatePlateLoader);
   document.getElementById('contact-form')?.addEventListener('submit', submitInquiry);
   document.getElementById('trial-form')?.addEventListener('submit', submitTrial);
   document.getElementById('inquiry-form')?.addEventListener('submit', submitMembership);
   document.getElementById('member-login-form')?.addEventListener('submit', handleMemberLogin);
   document.getElementById('member-register-form')?.addEventListener('submit', handleMemberRegister);
+  document.getElementById('member-pr-form')?.addEventListener('submit', handleMemberPrSubmit);
 
   document.getElementById('admin-inquiry-search')?.addEventListener('input', debounceListSearch('inquiries-list', loadAdminInquiries));
+  document.getElementById('admin-trial-search')?.addEventListener('input', debounceListSearch('trials-list', loadAdminTrials));
   document.getElementById('admin-member-search')?.addEventListener('input', debounceListSearch('admin-members-list', () => refreshAdminMemberList()));
 
   document.getElementById('photo-upload-trigger')?.addEventListener('click', () => {
@@ -1352,7 +1505,9 @@ document.addEventListener('DOMContentLoaded', () => {
   revealOnScroll();
   onScrollUpdate();
   updateHeroFloorStatus();
+  refreshTimetableUI();
   renderPublicGalleryPhotos();
   calculateMacros();
   calculateOneRepMax();
+  calculatePlateLoader();
 });

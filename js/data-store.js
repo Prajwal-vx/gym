@@ -7,6 +7,7 @@ const STORAGE = Object.freeze({
   photos: 'ig_photos',
   members: 'ig_members',
   memberSession: 'ig_member_session',
+  classBookings: 'ig_class_bookings',
 });
 
 const MAX_RECORDS = 200;

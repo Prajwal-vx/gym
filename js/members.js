@@ -43,6 +43,11 @@ async function ensureMemberSeedData() {
     notifications: [
       { id: Date.now() + 1, type: 'payment', message: createPaymentReminderText('Elite', 2999, addDays(now, 4)), createdAt: now.toISOString() },
     ],
+    prs: [
+      { id: Date.now() + 2, lift: 'Back Squat', weight: 120, reps: 5, oneRm: 140, date: now.toISOString().slice(0, 10) },
+      { id: Date.now() + 3, lift: 'Bench Press', weight: 85, reps: 5, oneRm: 99, date: now.toISOString().slice(0, 10) },
+      { id: Date.now() + 4, lift: 'Deadlift', weight: 150, reps: 3, oneRm: 165, date: now.toISOString().slice(0, 10) },
+    ],
   };
 
   localStorage.setItem(STORAGE.members, JSON.stringify([sample]));
@@ -82,6 +87,7 @@ function setCurrentMember(member) {
     nextDueDate: member.nextDueDate,
     createdAt: member.createdAt,
     notifications: Array.isArray(member.notifications) ? member.notifications : [],
+    prs: Array.isArray(member.prs) ? member.prs : [],
   };
   localStorage.setItem(STORAGE.memberSession, JSON.stringify(safeSession));
 }
@@ -175,7 +181,18 @@ function renderMemberDashboard() {
   if (balanceEl) balanceEl.textContent = status.state === 'overdue' ? 'Needs attention. Please settle the outstanding payment.' : status.message;
   const planSelect = document.getElementById('member-plan-select');
   if (planSelect) planSelect.value = member.plan || 'Elite';
+  const passIdEl = document.getElementById('member-pass-id');
+  if (passIdEl) passIdEl.textContent = 'ID: #IF-' + String(member.id).slice(-4).padStart(4, '0');
+  const accessEl = document.getElementById('member-access-badge');
+  if (accessEl) {
+    const has247 = member.plan === 'Elite' || member.plan === 'Champion';
+    accessEl.textContent = has247 ? '24/7 Keycard Active' : 'Staffed Hours (6 AM – 10 PM)';
+    accessEl.classList.toggle('is-limited', !has247);
+  }
   renderMemberNotifications(member);
+  renderMemberBookings(member);
+  renderMemberPrs(member);
+  if (typeof refreshTimetableUI === 'function') refreshTimetableUI();
   const wasHidden = panel.hidden;
   panel.hidden = false;
   if (wasHidden) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -407,7 +424,172 @@ function handleMemberDashboardAction(event) {
 function logoutMember() {
   setCurrentMember(null);
   renderMemberDashboard();
+  if (typeof refreshTimetableUI === 'function') refreshTimetableUI();
   showToast('👋 Member session ended.');
+}
+
+function fillDemoMemberCredentials() {
+  const emailEl = document.getElementById('member-email');
+  const passEl = document.getElementById('member-password');
+  if (emailEl) emailEl.value = 'member@ironforge.in';
+  if (passEl) passEl.value = 'ironforge123';
+  passEl?.focus();
+}
+
+/* ===== CLASS BOOKINGS (16-ATHLETE CAP) ===== */
+const CLASS_CAP = 16;
+
+function getClassBookings() {
+  return getData(STORAGE.classBookings);
+}
+
+function makeSlotKey(day, time, program) {
+  return `${day}|${time}|${program}`;
+}
+
+function getSlotBookingCount(slotKey) {
+  return getClassBookings().filter(b => b.slotKey === slotKey).length;
+}
+
+function isMemberBooked(memberId, slotKey) {
+  if (!memberId) return false;
+  return getClassBookings().some(b => b.memberId === memberId && b.slotKey === slotKey);
+}
+
+function toggleMemberClassBooking(day, time, program) {
+  const member = getCurrentMember();
+  if (!member) return false;
+  const slotKey = makeSlotKey(day, time, program);
+  const bookings = getClassBookings();
+  const existingIdx = bookings.findIndex(b => b.memberId === member.id && b.slotKey === slotKey);
+
+  if (existingIdx >= 0) {
+    bookings.splice(existingIdx, 1);
+    localStorage.setItem(STORAGE.classBookings, JSON.stringify(bookings));
+    renderMemberBookings(member);
+    if (typeof refreshTimetableUI === 'function') refreshTimetableUI();
+    showToast(`Cancelled spot for ${program} (${day} ${time}).`);
+    return true;
+  }
+
+  const currentCount = bookings.filter(b => b.slotKey === slotKey).length;
+  if (currentCount >= CLASS_CAP) {
+    showToast('⚠️ This class is at the 16-athlete cap.');
+    return false;
+  }
+
+  bookings.unshift({
+    id: Date.now(),
+    memberId: member.id,
+    slotKey,
+    day,
+    time,
+    program,
+    bookedAt: new Date().toISOString(),
+  });
+  if (bookings.length > MAX_RECORDS) bookings.length = MAX_RECORDS;
+  localStorage.setItem(STORAGE.classBookings, JSON.stringify(bookings));
+  renderMemberBookings(member);
+  if (typeof refreshTimetableUI === 'function') refreshTimetableUI();
+  showToast(`Spot reserved: ${program} (${day} at ${time}).`);
+  return true;
+}
+
+function renderMemberBookings(member) {
+  const list = document.getElementById('member-bookings');
+  if (!list || !member) return;
+  const mine = getClassBookings().filter(b => b.memberId === member.id);
+  if (!mine.length) {
+    list.innerHTML = '<div class="member-empty">No classes reserved yet. Click any slot in the Weekly Timetable to reserve your spot.</div>';
+    return;
+  }
+  list.innerHTML = mine.map(b => `
+    <div class="member-booking-row">
+      <div>
+        <strong>${escapeHtml(b.program)}</strong>
+        <small>${escapeHtml(b.day)} &middot; ${escapeHtml(b.time)}</small>
+      </div>
+      <button type="button" class="btn-secondary member-mini-btn" data-cancel-booking="${escapeHtml(b.slotKey)}">Cancel</button>
+    </div>
+  `).join('');
+}
+
+/* ===== MEMBER STRENGTH PR TRACKER ===== */
+function saveMemberPr(lift, weight, reps) {
+  const current = getCurrentMember();
+  if (!current) return false;
+  const cleanLift = clampText(lift, 60);
+  const w = Number(weight);
+  const r = Math.min(12, Math.max(1, Math.round(Number(reps) || 1)));
+  if (!cleanLift || !Number.isFinite(w) || w <= 0) {
+    showToast('⚠️ Enter a valid lift and weight.');
+    return false;
+  }
+  const oneRm = estimateOneRepMax(w, r);
+  const members = getData(STORAGE.members);
+  const member = members.find(m => m.id === current.id);
+  if (!member) return false;
+
+  const entry = {
+    id: Date.now(),
+    lift: cleanLift,
+    weight: w,
+    reps: r,
+    oneRm,
+    date: new Date().toISOString().slice(0, 10),
+  };
+  member.prs = [entry, ...(Array.isArray(member.prs) ? member.prs : [])].slice(0, 20);
+  localStorage.setItem(STORAGE.members, JSON.stringify(members));
+  setCurrentMember(member);
+  renderMemberPrs(member);
+  showToast(`PR logged: ${cleanLift} — ${w} kg × ${r} (Est. 1RM: ${oneRm} kg).`);
+  return true;
+}
+
+function deleteMemberPr(prId) {
+  const current = getCurrentMember();
+  if (!current) return;
+  const members = getData(STORAGE.members);
+  const member = members.find(m => m.id === current.id);
+  if (!member) return;
+  member.prs = (Array.isArray(member.prs) ? member.prs : []).filter(p => p.id !== Number(prId));
+  localStorage.setItem(STORAGE.members, JSON.stringify(members));
+  setCurrentMember(member);
+  renderMemberPrs(member);
+  showToast('PR entry removed.');
+}
+
+function handleMemberPrSubmit(event) {
+  event.preventDefault();
+  const lift = document.getElementById('member-pr-lift')?.value || 'Back Squat';
+  const weight = document.getElementById('member-pr-weight')?.value;
+  const reps = document.getElementById('member-pr-reps')?.value;
+  if (saveMemberPr(lift, weight, reps)) {
+    const wEl = document.getElementById('member-pr-weight');
+    if (wEl) wEl.value = '';
+  }
+}
+
+function renderMemberPrs(member) {
+  const list = document.getElementById('member-prs');
+  if (!list || !member) return;
+  const prs = Array.isArray(member.prs) ? member.prs : [];
+  if (!prs.length) {
+    list.innerHTML = '<div class="member-empty">No PRs logged yet. Log a lift above or save directly from the 1RM Calculator.</div>';
+    return;
+  }
+  list.innerHTML = prs.slice(0, 6).map(pr => `
+    <div class="member-pr-row">
+      <div>
+        <strong>${escapeHtml(pr.lift)}</strong>
+        <small>${escapeHtml(String(pr.weight))} kg &times; ${escapeHtml(String(pr.reps))} &middot; ${escapeHtml(pr.date || '')}</small>
+      </div>
+      <div class="member-pr-right">
+        <span class="member-pr-1rm">${escapeHtml(String(pr.oneRm))} kg <small>1RM</small></span>
+        <button type="button" class="member-pr-del" aria-label="Remove PR" data-delete-pr="${pr.id}"><i class="fas fa-times" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  `).join('');
 }
 
 window.addEventListener('load', async () => {

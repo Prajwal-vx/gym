@@ -396,6 +396,54 @@
     };
   }
 
+  /* ---------- Training & Barbell Plate Helpers ---------- */
+
+  // Epley 1-Rep Max estimation, clamped to safe positive inputs.
+  function estimateOneRepMax(weight, reps) {
+    var w = Number(weight);
+    var r = Math.min(12, Math.max(1, Math.round(Number(reps) || 1)));
+    if (!Number.isFinite(w) || w <= 0) return 0;
+    return r === 1 ? Math.round(w * 10) / 10 : Math.round(w * (1 + r / 30));
+  }
+
+  // Calibrated Olympic plate breakdown per side (in kg).
+  var CALIBRATED_PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
+  function calculateBarbellPlates(targetKg, barKg, useCollars) {
+    var bar = Number(barKg) === 15 ? 15 : 20;
+    var collarTotal = useCollars ? 5 : 0; // 2.5 kg competition collar per side
+    var baseWeight = bar + collarTotal;
+    var target = Number(targetKg);
+    if (!Number.isFinite(target) || target <= baseWeight) {
+      return {
+        barKg: bar,
+        collarKg: collarTotal,
+        perSide: [],
+        achievedKg: baseWeight,
+        remainderKg: 0
+      };
+    }
+    var remainingPerSide = (target - baseWeight) / 2;
+    var perSide = [];
+    var loadedPerSide = 0;
+    for (var i = 0; i < CALIBRATED_PLATES.length; i++) {
+      var plate = CALIBRATED_PLATES[i];
+      while (remainingPerSide + 1e-6 >= plate) {
+        perSide.push(plate);
+        loadedPerSide += plate;
+        remainingPerSide -= plate;
+      }
+    }
+    var achievedKg = Math.round((baseWeight + loadedPerSide * 2) * 100) / 100;
+    var remainderKg = Math.round((target - achievedKg) * 100) / 100;
+    return {
+      barKg: bar,
+      collarKg: collarTotal,
+      perSide: perSide,
+      achievedKg: achievedKg,
+      remainderKg: remainderKg
+    };
+  }
+
   /* ---------- Public API ---------- */
 
   var api = {
@@ -413,7 +461,9 @@
     hasWebCrypto: hasWebCrypto,
     createAdminAuth: createAdminAuth,
     hashMemberPassword: hashMemberPassword,
-    verifyMemberPassword: verifyMemberPassword
+    verifyMemberPassword: verifyMemberPassword,
+    estimateOneRepMax: estimateOneRepMax,
+    calculateBarbellPlates: calculateBarbellPlates
   };
 
   if (typeof module !== 'undefined' && module.exports) {
