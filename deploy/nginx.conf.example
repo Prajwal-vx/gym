@@ -5,6 +5,11 @@
 # Notes:
 #   - This is an EXAMPLE: review TLS paths, logs, and rate limits for your host.
 #   - Header CSP here adds frame-ancestors, which a <meta> CSP cannot express.
+#   - limit_req_zone belongs in the http {} context. Because files in
+#     sites-enabled/ are included inside http{}, it is placed at file scope
+#     below (outside the server block) so the example is valid as written.
+
+limit_req_zone $binary_remote_addr zone=gym_req:10m rate=30r/m;
 
 server {
     listen 80;
@@ -65,8 +70,7 @@ server {
     client_body_timeout 10s;
     keepalive_timeout 15s;
 
-    # --- Basic abuse protection for the single page ---
-    limit_req_zone $binary_remote_addr zone=gym_req:10m rate=30r/m;
+    # --- Basic abuse protection for the single page (zone declared at file scope) ---
     limit_req zone=gym_req burst=60 nodelay;
 
     # --- Safe error pages (no version banners) ---

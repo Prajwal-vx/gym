@@ -15,21 +15,44 @@ Single-page marketing site for a gym. **Pure static**: vanilla HTML/CSS/JS, no b
 ## Layout
 
 ```
-index.html               Single-page markup, metadata, and CSP
-404.html                 Custom not-found page
-css/site.css             Responsive site and component styles
-assets/favicon.svg       Site icon
-js/app.js                Site UI, forms, modals, animation, and dashboard rendering
-js/data-store.js         Browser persistence adapter and bounded record store
-js/config.js             Public contact and WhatsApp settings
-js/members.js            Member account and membership dashboard feature
-js/security-utils.js     DOM-free security core (validation, image checks,
-                         PBKDF2 admin passcode, member password hashing) — unit-tested
-tests/security.test.mjs  Security regression tests
-tools/dev-server.mjs     Loopback-only static server for local testing
-deploy/nginx.conf.example Hardened reverse-proxy/TLS config for real deployment
-SECURITY.md              Threat model, security decisions, remaining risks
+index.html                  Single-page markup, metadata, and CSP
+404.html                    Custom not-found page
+css/site.css                Responsive site and component styles
+assets/favicon.svg          Site icon
+js/config.js                Public contact and WhatsApp settings
+js/security-utils.js        DOM-free security core (validation, image checks,
+                            PBKDF2 admin passcode, member password hashing)
+js/data-store.js            Single browser persistence adapter (localStorage boundary)
+js/member-service.js        DOM-free member domain service (accounts, sessions,
+                            plans, payments, bookings, PRs)
+js/members.js               Member portal/admin UI layer over MemberService
+js/app-logic.js             DOM-free validation, calculators, CSV, schedule helpers
+js/app.js                   Site UI controller, forms, modals, admin, gallery,
+                            animations, and event wiring
+tests/security.test.mjs     Security regression tests
+tests/data-store.test.mjs   Storage adapter tests
+tests/members.test.mjs      Member domain service tests
+tests/app-logic.test.mjs    Pure application logic tests
+tests/performance.test.mjs  Compression, caching, and dev-server tests
+tools/dev-server.mjs        Loopback-only static server for local testing
+tools/static-performance.mjs Compression cache and latency tracker
+tools/lint.mjs              Zero-dependency static quality gate
+deploy/nginx.conf.example   Hardened reverse-proxy/TLS config for real deployment
+.github/workflows/quality.yml CI quality checks (Node 22/24)
+SECURITY.md                 Threat model, security decisions, remaining risks
 ```
+
+### Architecture
+
+The site remains a pure static, classic-script application, refactored into
+DOM-free modules that are unit-tested directly in Node: `js/data-store.js`
+(central storage boundary), `js/member-service.js` (member business logic),
+`js/app-logic.js` (validation/calculators/CSV/schedule), and
+`js/security-utils.js` (escaping, validation, hashing). UI code in
+`js/members.js` and `js/app.js` keeps the existing global function names and
+markup behavior. `tools/lint.mjs` enforces the script load order and prevents
+direct `localStorage` access outside `js/data-store.js`. See
+`EXISTING_ARCHITECTURE.md` for details.
 
 ## Run
 
@@ -57,11 +80,21 @@ or open `index.html` directly (all features work; `file://` is treated as a secu
 ## Test / check
 
 ```bash
-npm test          # 22 security regression tests (node --test)
-npm run check     # syntax-check both JS files
+npm test                  # security, storage, member domain, and app-logic tests
+npm run test:performance  # static server, security headers, and compression tests
+npm run check             # syntax-check all browser, tool, and server JavaScript files
+npm run lint              # zero-dependency static quality gate (script order, CSP,
+                          # storage boundary, dangerous APIs, nginx context, whitelists)
+npm run verify            # check + lint + test + test:performance
 ```
 
+CI (`.github/workflows/quality.yml`) runs `check`, `lint`, `test`, and
+`test:performance` on Node 22 and 24. Current test suites: 58 unit/domain/security
+tests + 4 server/performance tests. There is no browser end-to-end suite yet.
+
 Dependency audit: the project declares **zero runtime/dev dependencies** (see `package.json`) — there is no supply-chain surface to audit. (`npm audit` on this machine fails with an environment-level `EALLOWSCRIPTS` policy error from the local npm configuration; it is unrelated to this project.)
+
+See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) for deployment limits and the work required before handling real member or payment data.
 
 ## Forms & where submissions go
 
@@ -75,11 +108,11 @@ the server; never put credentials in `js/config.js`. A scalable API can begin wi
 
 ## Admin dashboard
 
-The "Admin" link in the footer opens a **local dashboard** (inquiries, trial bookings, photos) that shows only the current browser's stored records:
+The "Admin" link in the footer opens a **local dashboard** (inquiries, trial bookings, members, photos) that shows only the current browser's stored records:
 
 - On first use it asks you to **create a passcode** (min 8 chars). The passcode is never stored — only a random-salted PBKDF2-SHA256 verifier (310,000 iterations) in that browser's `localStorage`.
 - 5 wrong attempts lock access with exponential backoff (30s → 15 min max).
-- "Change passcode" (requires current one) and "Forgot passcode" (wipes local admin data — there is deliberately no backdoor) are built in.
+- "Change passcode" (requires current one) and "Forgot passcode" (wipes local admin data — inquiries, trials, messages, photos — while keeping member accounts and class bookings; there is deliberately no backdoor) are built in.
 - The dashboard re-locks whenever the panel is closed.
 
 > **This passcode is UI friction, not a security boundary.** There is no server to protect. Do not store real secrets behind it. See SECURITY.md.

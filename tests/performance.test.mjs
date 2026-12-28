@@ -48,12 +48,41 @@ test('local server serves compressed, revalidatable responses', async () => {
     const response = await fetch(address + '/css/site.css', { headers: { 'accept-encoding': 'br' } });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('content-encoding'), 'br');
+    assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
     assert.match(response.headers.get('cache-control'), /max-age/);
     assert.match(await response.text(), /list-pagination/);
     const cached = await fetch(address + '/css/site.css', {
       headers: { 'accept-encoding': 'br', 'if-none-match': response.headers.get('etag') },
     });
     assert.equal(cached.status, 304);
+
+    assert.equal(response.headers.get('x-frame-options'), 'DENY');
+    assert.match(response.headers.get('permissions-policy'), /camera=\(\)/);
+
+    // Every script referenced by index.html is served without traversal gaps.
+    for (const script of ['config', 'security-utils', 'data-store', 'member-service', 'members', 'app-logic', 'app']) {
+      const scriptResponse = await fetch(`${address}/js/${script}.js`);
+      assert.equal(scriptResponse.status, 200, script);
+      assert.match(scriptResponse.headers.get('content-type'), /javascript/);
+    }
+
+    const post = await fetch(address + '/', { method: 'POST' });
+    assert.equal(post.status, 405);
+    assert.equal(post.headers.get('allow'), 'GET, HEAD');
+
+    const missing = await fetch(address + '/does-not-exist');
+    assert.equal(missing.status, 404);
+    assert.match(missing.headers.get('content-security-policy'), /default-src 'self'/);
+
+    const malformed = await fetch(address + '/%E0%A4%A');
+    assert.equal(malformed.status, 400);
+
+    const traversal = await fetch(address + '/..%2f..%2fpackage.json');
+    assert.equal(traversal.status, 404);
+
+    const head = await fetch(address + '/index.html', { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
   } finally {
     child.kill();
     if (child.exitCode === null) await once(child, 'exit');

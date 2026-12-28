@@ -813,16 +813,16 @@
           <div class="form-row">
             <div class="form-group">
               <label for="cf-name">Full Name</label>
-              <input type="text" id="cf-name" placeholder="e.g. Aarav Sharma" required />
+              <input type="text" id="cf-name" maxlength="80" placeholder="e.g. Aarav Sharma" required />
             </div>
             <div class="form-group">
               <label for="cf-phone">Phone Number</label>
-              <input type="tel" id="cf-phone" placeholder="e.g. +91 98765 43210" required />
+              <input type="tel" id="cf-phone" maxlength="24" placeholder="e.g. +91 98765 43210" required />
             </div>
           </div>
           <div class="form-group">
             <label for="cf-email">Email (Optional)</label>
-            <input type="email" id="cf-email" placeholder="you@example.com" />
+            <input type="email" id="cf-email" maxlength="254" placeholder="you@example.com" />
           </div>
           <div class="form-group">
             <label for="cf-interest">Topic</label>
@@ -837,7 +837,7 @@
           </div>
           <div class="form-group">
             <label for="cf-message">Message</label>
-            <textarea id="cf-message" placeholder="Tell us your goals or preferred time to visit..." rows="4"></textarea>
+            <textarea id="cf-message" maxlength="1000" placeholder="Tell us your goals or preferred time to visit..." rows="4"></textarea>
           </div>
           <button type="submit" class="btn-primary full-width">Save Message <i class="fas fa-paper-plane" aria-hidden="true"></i></button>
           <button type="button" class="btn-whatsapp full-width" data-action="wa-contact"><i class="fab fa-whatsapp" aria-hidden="true"></i> Send directly via WhatsApp</button>
@@ -887,7 +887,6 @@
         <h3>Payment &amp; Plan</h3>
         <p id="member-balance">Your membership is active.</p>
         <div class="member-panel-actions">
-          <button type="button" class="btn-primary full-width" data-action="member-pay-self"><i class="fas fa-wallet" aria-hidden="true"></i> Mark as paid</button>
           <div class="member-plan-switch">
             <label for="member-plan-select">Switch Plan</label>
             <div class="plan-switch-row">
@@ -1015,10 +1014,10 @@
     </div>
     <form id="trial-form" class="modal-form">
       <div class="form-row">
-        <div class="form-group"><label for="trial-name">Full Name</label><input type="text" id="trial-name" placeholder="Your full name" required /></div>
-        <div class="form-group"><label for="trial-phone">Phone</label><input type="tel" id="trial-phone" placeholder="+91 98765 43210" required /></div>
+        <div class="form-group"><label for="trial-name">Full Name</label><input type="text" id="trial-name" maxlength="80" placeholder="Your full name" required /></div>
+        <div class="form-group"><label for="trial-phone">Phone</label><input type="tel" id="trial-phone" maxlength="24" placeholder="+91 98765 43210" required /></div>
       </div>
-      <div class="form-group"><label for="trial-email">Email (Optional)</label><input type="email" id="trial-email" placeholder="you@example.com" /></div>
+      <div class="form-group"><label for="trial-email">Email (Optional)</label><input type="email" id="trial-email" maxlength="254" placeholder="you@example.com" /></div>
       <div class="form-group">
         <label for="trial-class">Program / Class</label>
         <select id="trial-class">
@@ -1040,7 +1039,7 @@
           </select>
         </div>
       </div>
-      <div class="form-group"><label for="trial-note">Notes (Optional)</label><textarea id="trial-note" placeholder="Any injuries, experience level, or questions?" rows="3"></textarea></div>
+      <div class="form-group"><label for="trial-note">Notes (Optional)</label><textarea id="trial-note" maxlength="1000" placeholder="Any injuries, experience level, or questions?" rows="3"></textarea></div>
       <button type="submit" class="btn-primary full-width">Book Free Trial</button>
       <button type="button" class="btn-whatsapp full-width" data-action="wa-trial"><i class="fab fa-whatsapp" aria-hidden="true"></i> Send booking via WhatsApp</button>
     </form>
@@ -1058,10 +1057,10 @@
     </div>
     <form id="inquiry-form" class="modal-form">
       <div class="form-row">
-        <div class="form-group"><label for="inq-name">Full Name</label><input type="text" id="inq-name" placeholder="Your full name" required /></div>
-        <div class="form-group"><label for="inq-phone">Phone</label><input type="tel" id="inq-phone" placeholder="+91 98765 43210" required /></div>
+        <div class="form-group"><label for="inq-name">Full Name</label><input type="text" id="inq-name" maxlength="80" placeholder="Your full name" required /></div>
+        <div class="form-group"><label for="inq-phone">Phone</label><input type="tel" id="inq-phone" maxlength="24" placeholder="+91 98765 43210" required /></div>
       </div>
-      <div class="form-group"><label for="inq-email">Email (Optional)</label><input type="email" id="inq-email" placeholder="you@example.com" /></div>
+      <div class="form-group"><label for="inq-email">Email (Optional)</label><input type="email" id="inq-email" maxlength="254" placeholder="you@example.com" /></div>
       <div class="form-group">
         <label for="inq-plan">Interested Plan</label>
         <select id="inq-plan"><option value="">Select Plan</option><option>Starter</option><option>Elite</option><option>Champion</option></select>
@@ -1076,7 +1075,7 @@
           <select id="inq-experience"><option value="">Experience Level</option><option>Complete Beginner</option><option>Some Experience</option><option>Intermediate</option><option>Advanced</option></select>
         </div>
       </div>
-      <div class="form-group"><label for="inq-note">Questions or Preferred Coach</label><textarea id="inq-note" placeholder="Any questions or preferred coaching focus?" rows="3"></textarea></div>
+      <div class="form-group"><label for="inq-note">Questions or Preferred Coach</label><textarea id="inq-note" maxlength="1000" placeholder="Any questions or preferred coaching focus?" rows="3"></textarea></div>
       <button type="submit" class="btn-primary full-width">Submit Inquiry</button>
       <button type="button" class="btn-whatsapp full-width" data-action="wa-inquiry"><i class="fab fa-whatsapp" aria-hidden="true"></i> Send inquiry via WhatsApp</button>
     </form>
@@ -1102,15 +1101,15 @@
       <form id="member-login-form" class="modal-form">
         <div class="form-group">
           <label for="member-email">Email</label>
-          <input type="email" id="member-email" placeholder="member@ironforge.in" required />
+          <input type="email" id="member-email" maxlength="254" placeholder="member@ironforge.in" required />
         </div>
         <div class="form-group">
           <label for="member-phone">Phone (Optional)</label>
-          <input type="tel" id="member-phone" placeholder="+91 98765 43210" />
+          <input type="tel" id="member-phone" maxlength="24" placeholder="+91 98765 43210" />
         </div>
         <div class="form-group">
           <label for="member-password">Password</label>
-          <input type="password" id="member-password" placeholder="Your password" required />
+          <input type="password" id="member-password" maxlength="256" placeholder="Your password" required />
         </div>
         <button type="submit" class="btn-primary full-width"><i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login to Member Portal</button>
       </form>
@@ -1128,16 +1127,16 @@
       <form id="member-register-form" class="modal-form">
         <div class="form-group">
           <label for="new-member-name">Full Name</label>
-          <input type="text" id="new-member-name" placeholder="Full name" required />
+          <input type="text" id="new-member-name" maxlength="80" placeholder="Full name" required />
         </div>
         <div class="form-row">
           <div class="form-group">
             <label for="new-member-email">Email</label>
-            <input type="email" id="new-member-email" placeholder="Email" required />
+            <input type="email" id="new-member-email" maxlength="254" placeholder="Email" required />
           </div>
           <div class="form-group">
             <label for="new-member-phone">Phone</label>
-            <input type="tel" id="new-member-phone" placeholder="Phone" required />
+            <input type="tel" id="new-member-phone" maxlength="24" placeholder="Phone" required />
           </div>
         </div>
         <div class="form-row">
@@ -1151,7 +1150,7 @@
           </div>
           <div class="form-group">
             <label for="new-member-password">Password (min 8 chars)</label>
-            <input type="password" id="new-member-password" minlength="8" placeholder="Create password" required />
+            <input type="password" id="new-member-password" minlength="8" maxlength="256" placeholder="Create password" required />
           </div>
         </div>
         <button type="submit" class="btn-primary full-width"><i class="fas fa-user-plus" aria-hidden="true"></i> Create Member Account</button>
@@ -1198,6 +1197,13 @@
           <button class="admin-action-btn" type="button" data-close-modal="adminPanel"><i class="fas fa-lock" aria-hidden="true"></i> Lock dashboard</button>
         </div>
       </div>
+      <section id="admin-passcode-change" class="admin-login" aria-label="Change admin passcode" hidden>
+        <div class="form-group"><label for="admin-pass-current">Current passcode</label><input type="password" id="admin-pass-current" maxlength="128" autocomplete="current-password" /></div>
+        <div class="form-group"><label for="admin-pass-next">New passcode</label><input type="password" id="admin-pass-next" maxlength="128" autocomplete="new-password" /></div>
+        <div class="form-group"><label for="admin-pass-next-confirm">Confirm new passcode</label><input type="password" id="admin-pass-next-confirm" maxlength="128" autocomplete="new-password" /></div>
+        <button class="btn-primary" type="button" data-action="admin-change-pass-submit">Update passcode</button>
+        <button class="btn-secondary" type="button" data-action="admin-change-pass-cancel">Cancel</button>
+      </section>
       <div id="admin-inquiries" class="admin-section">
         <div class="admin-stats-row">
           <div class="admin-stat"><i class="fas fa-users" aria-hidden="true"></i><div><span id="total-inquiries">0</span><p>Total Inquiries</p></div></div>
@@ -1272,7 +1278,9 @@
 <script src="js/config.js"></script>
 <script src="js/security-utils.js"></script>
 <script src="js/data-store.js"></script>
+<script src="js/member-service.js"></script>
 <script src="js/members.js"></script>
+<script src="js/app-logic.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

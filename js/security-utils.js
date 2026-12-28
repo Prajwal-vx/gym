@@ -51,17 +51,21 @@
 
   // Phone: allow digits and common separators only; 7..15 digits total.
   var PHONE_ALLOWED = /^[0-9+()\-. ]+$/;
+  function normalizePhoneDigits(value) {
+    return String(value == null ? '' : value).replace(/[^0-9]/g, '');
+  }
   function isValidPhone(value) {
     var v = String(value == null ? '' : value).trim();
     if (!v || v.length > 24 || !PHONE_ALLOWED.test(v)) return false;
-    var digits = v.replace(/[^0-9]/g, '');
+    var digits = normalizePhoneDigits(v);
     return digits.length >= 7 && digits.length <= 15;
   }
 
   // Neutralize CSV formula injection (CWE-1236) before quoting.
+  // Trim-aware check also catches payloads padded with spaces/tabs before '='.
   function sanitizeCsvCell(value) {
     var s = String(value == null ? '' : value).replace(/\r\n?/g, '\n');
-    if (/^[=+\-@\t\r\n]/.test(s)) {
+    if (/^[\s]*[=+\-@]/.test(s) || /^[\t\r\n]/.test(s)) {
       s = "'" + s;
     }
     return '"' + s.replace(/"/g, '""') + '"';
@@ -71,7 +75,7 @@
   function sanitizeTel(value) {
     var s = String(value == null ? '' : value).trim();
     var hasPlus = s.charAt(0) === '+';
-    var digits = s.replace(/[^0-9]/g, '');
+    var digits = normalizePhoneDigits(s);
     return digits ? (hasPlus ? '+' : '') + digits : '';
   }
 
@@ -137,15 +141,34 @@
     return out;
   }
 
-  // Constant-time comparison of equal-length secrets.
+  // Constant-time comparison of equal-length secrets. Empty or mismatched
+  // buffers never compare equal (avoids an empty-digest false positive).
   function timingSafeEqual(a, b) {
     if (!(a instanceof Uint8Array) || !(b instanceof Uint8Array)) return false;
-    var diff = a.length ^ b.length;
-    var n = Math.max(a.length, b.length);
-    for (var i = 0; i < n; i++) {
-      diff |= (a[i % a.length] ^ b[i % b.length]);
+    if (a.length === 0 || a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a[i] ^ b[i];
     }
     return diff === 0;
+  }
+
+  // Bounds for stored PBKDF2 parameters so tampered localStorage cannot
+  // trigger an unbounded key-derivation loop or trivially weak verification.
+  var MIN_PBKDF2_ITERATIONS = 1000;
+  var MAX_PBKDF2_ITERATIONS = 2000000;
+  function isSafeIterationCount(value) {
+    return typeof value === 'number' && Number.isInteger(value) &&
+      value >= MIN_PBKDF2_ITERATIONS && value <= MAX_PBKDF2_ITERATIONS;
+  }
+  function decodeB64Strict(value, expectedLen) {
+    if (typeof value !== 'string' || !value) return null;
+    try {
+      var bytes = b64ToBytes(value);
+      return expectedLen && bytes.length !== expectedLen ? null : bytes;
+    } catch (err) {
+      return null;
+    }
   }
 
   function getMembershipStatus(nextDueDate) {
@@ -182,12 +205,15 @@
      site architecture. */
   var MEMBER_PBKDF2_ITERATIONS = 260000; // OWASP recommendation
 
+  var MAX_PASSWORD_LENGTH = 1024;
+
   function hashMemberPassword(password) {
     if (!hasWebCrypto()) {
       return Promise.reject(new Error('Secure crypto unavailable. Use HTTPS/modern browser.'));
     }
     var p = String(password == null ? '' : password);
     if (p.length < 1) return Promise.reject(new Error('Password cannot be empty'));
+    if (p.length > MAX_PASSWORD_LENGTH) return Promise.reject(new Error('Password is too long'));
     var salt = new Uint8Array(16);
     root.crypto.getRandomValues(salt);
     var enc = new root.TextEncoder();
@@ -211,12 +237,14 @@
   }
 
   function verifyMemberPassword(password, storedHash) {
-    if (!hasWebCrypto() || !storedHash || !storedHash.saltB64 || !storedHash.hashB64) {
+    if (!hasWebCrypto() || !storedHash || typeof storedHash !== 'object') {
       return Promise.resolve(false);
     }
-    var salt = b64ToBytes(storedHash.saltB64);
-    var expected = b64ToBytes(storedHash.hashB64);
-    var iter = storedHash.iterations || MEMBER_PBKDF2_ITERATIONS;
+    var iter = storedHash.iterations === undefined ? MEMBER_PBKDF2_ITERATIONS : storedHash.iterations;
+    if (!isSafeIterationCount(iter)) return Promise.resolve(false);
+    var salt = decodeB64Strict(storedHash.saltB64, 16);
+    var expected = decodeB64Strict(storedHash.hashB64, 32);
+    if (!salt || !expected) return Promise.resolve(false);
     var enc = new root.TextEncoder();
     return root.crypto.subtle
       .importKey('raw', enc.encode(String(password || '')), 'PBKDF2', false, ['deriveBits'])
@@ -281,9 +309,13 @@
         .then(function (bits) { return new Uint8Array(bits); });
     }
 
+    function isValidVerifier(v) {
+      if (!v || typeof v !== 'object' || v.v !== 1 || !isSafeIterationCount(v.iterations)) return false;
+      return !!(decodeB64Strict(v.saltB64, 16) && decodeB64Strict(v.hashB64, 32));
+    }
+
     function isProvisioned() {
-      var v = readJson(VERIFIER_KEY, null);
-      return !!(v && v.v === 1 && v.saltB64 && v.hashB64 && typeof v.iterations === 'number');
+      return isValidVerifier(readJson(VERIFIER_KEY, null));
     }
 
     function getVerifier() {
@@ -338,9 +370,13 @@
       if (!verifier) {
         return Promise.resolve({ ok: false, provisionRequired: true });
       }
-      return derive(passcode == null ? '' : passcode, b64ToBytes(verifier.saltB64), verifier.iterations)
+      var salt = decodeB64Strict(verifier.saltB64, 16);
+      var expected = decodeB64Strict(verifier.hashB64, 32);
+      if (!salt || !expected) {
+        return Promise.resolve({ ok: false, provisionRequired: true });
+      }
+      return derive(passcode == null ? '' : passcode, salt, verifier.iterations)
         .then(function (hash) {
-          var expected = b64ToBytes(verifier.hashB64);
           if (timingSafeEqual(hash, expected)) {
             clearLock();
             return { ok: true, locked: false };
@@ -450,6 +486,7 @@
     escapeHtml: escapeHtml,
     clampText: clampText,
     isValidEmail: isValidEmail,
+    normalizePhoneDigits: normalizePhoneDigits,
     isValidPhone: isValidPhone,
     sanitizeCsvCell: sanitizeCsvCell,
     sanitizeTel: sanitizeTel,

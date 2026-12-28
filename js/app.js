@@ -1,6 +1,11 @@
 /* ============================================================
    IRONFORGE GYM — Main Application Script
+   UI orchestration only. Calculations, validation payloads and
+   CSV shaping live in js/app-logic.js; member domain logic lives
+   in js/member-service.js; persistence lives in js/data-store.js.
    ============================================================ */
+
+const AppLogic = window.AppLogic;
 
 /* ===== FORM ACCESSIBILITY & AUTOCOMPLETE ===== */
 document.querySelectorAll('.form-group').forEach(group => {
@@ -182,7 +187,10 @@ function closeModal(id) {
     if (lastModalTrigger?.isConnected) lastModalTrigger.focus();
     lastModalTrigger = null;
   }
-  if (id === 'adminPanel') adminUnlocked = false;
+  if (id === 'adminPanel') {
+    adminCancelPasscodeChange();
+    adminUnlocked = false;
+  }
 }
 
 document.addEventListener('keydown', (e) => {
@@ -219,39 +227,36 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ===== FORM SUBMISSIONS & VALIDATION ===== */
-const FIELD_LIMITS = { name: 80, phone: 24, email: 254, choice: 60, message: 1000, note: 500 };
+const FIELD_LIMITS = AppLogic.FIELD_LIMITS;
 
 function field(id, limit) {
   const el = document.getElementById(id);
   return clampText(el ? el.value : '', limit);
 }
 
-function validateCoreFields(name, phone, email, prefix) {
-  if (!name) {
-    showToast('⚠️ Please enter your name.');
-    if (prefix) document.getElementById(prefix + '-name')?.focus();
+function formCoreValues(prefix) {
+  return {
+    name: field(prefix + '-name', FIELD_LIMITS.name),
+    phone: field(prefix + '-phone', FIELD_LIMITS.phone),
+    email: field(prefix + '-email', FIELD_LIMITS.email),
+  };
+}
+
+function validateCoreFields(values, prefix) {
+  const result = AppLogic.validateCoreFields(values);
+  if (!result.ok) {
+    showToast(result.message);
+    if (prefix) document.getElementById(prefix + '-' + result.field)?.focus();
     return { ok: false };
   }
-  if (!phone || !isValidPhone(phone)) {
-    showToast('⚠️ Please enter a valid phone number.');
-    if (prefix) document.getElementById(prefix + '-phone')?.focus();
-    return { ok: false };
-  }
-  if (email && !isValidEmail(email)) {
-    showToast('⚠️ Please enter a valid email address (or leave it empty).');
-    if (prefix) document.getElementById(prefix + '-email')?.focus();
-    return { ok: false };
-  }
-  return { ok: true, name, phone, email };
+  return { ok: true, ...result.fields };
 }
 
 function submitTrial(e) {
   e.preventDefault();
-  const core = validateCoreFields(field('trial-name', FIELD_LIMITS.name), field('trial-phone', FIELD_LIMITS.phone), field('trial-email', FIELD_LIMITS.email), 'trial');
+  const core = validateCoreFields(formCoreValues('trial'), 'trial');
   if (!core.ok) return;
-  const data = {
-    id: Date.now(),
-    type: 'Trial Booking',
+  const data = AppLogic.buildTrialRecord({
     name: core.name,
     phone: core.phone,
     email: core.email,
@@ -259,8 +264,7 @@ function submitTrial(e) {
     date: field('trial-date', 10),
     time: field('trial-time', FIELD_LIMITS.choice),
     note: field('trial-note', FIELD_LIMITS.note),
-    timestamp: new Date().toLocaleString(),
-  };
+  }, { id: newId(), timestamp: new Date().toLocaleString() });
   if (!saveData(STORAGE.trials, data)) return;
   closeModal('trialModal');
   showToast('Trial class booked. Use WhatsApp if you need instant confirmation.');
@@ -269,11 +273,9 @@ function submitTrial(e) {
 
 function submitMembership(e) {
   e.preventDefault();
-  const core = validateCoreFields(field('inq-name', FIELD_LIMITS.name), field('inq-phone', FIELD_LIMITS.phone), field('inq-email', FIELD_LIMITS.email), 'inq');
+  const core = validateCoreFields(formCoreValues('inq'), 'inq');
   if (!core.ok) return;
-  const data = {
-    id: Date.now(),
-    type: 'Membership Inquiry',
+  const data = AppLogic.buildInquiryRecord({
     name: core.name,
     phone: core.phone,
     email: core.email,
@@ -281,8 +283,7 @@ function submitMembership(e) {
     goal: field('inq-goal', FIELD_LIMITS.choice),
     experience: field('inq-experience', FIELD_LIMITS.choice),
     note: field('inq-note', FIELD_LIMITS.note),
-    timestamp: new Date().toLocaleString(),
-  };
+  }, { id: newId(), timestamp: new Date().toLocaleString() });
   if (!saveData(STORAGE.inquiries, data)) return;
   closeModal('inquiryModal');
   showToast('Inquiry saved locally. Send via WhatsApp to reach our desk immediately.');
@@ -291,34 +292,35 @@ function submitMembership(e) {
 
 function submitInquiry(e) {
   e.preventDefault();
-  const core = validateCoreFields(field('cf-name', FIELD_LIMITS.name), field('cf-phone', FIELD_LIMITS.phone), field('cf-email', FIELD_LIMITS.email), 'cf');
+  const core = validateCoreFields(formCoreValues('cf'), 'cf');
   if (!core.ok) return;
-  const data = {
-    id: Date.now(),
-    type: 'Contact Message',
+  const data = AppLogic.buildContactRecord({
     name: core.name,
     phone: core.phone,
     email: core.email,
     interest: field('cf-interest', FIELD_LIMITS.choice),
     message: field('cf-message', FIELD_LIMITS.message),
-    timestamp: new Date().toLocaleString(),
-  };
+  }, { id: newId(), timestamp: new Date().toLocaleString() });
   if (!saveData(STORAGE.messages, data)) return;
   showToast('Message saved locally. You can also send it directly via WhatsApp.');
   e.target.reset();
 }
 
 /* ===== WHATSAPP HANDOFF ===== */
-const GYM_WHATSAPP = window.IRONFORGE_CONFIG?.gymWhatsApp || '919876543210';
+const GYM_WHATSAPP = normalizePhoneDigits(window.IRONFORGE_CONFIG?.gymWhatsApp || '919876543210');
 
 function waHandoff(title, lines) {
+  if (!GYM_WHATSAPP) {
+    showToast('⚠️ WhatsApp contact is not configured yet.');
+    return;
+  }
   const body = lines.filter(l => l && l.value).map(l => '* ' + l.label + ': ' + l.value).join('\n');
   const text = encodeURIComponent(title + '\n' + body);
   window.open('https://wa.me/' + GYM_WHATSAPP + '?text=' + text, '_blank', 'noopener,noreferrer');
 }
 
 function trialHandoffFromForm() {
-  const core = validateCoreFields(field('trial-name', FIELD_LIMITS.name), field('trial-phone', FIELD_LIMITS.phone), field('trial-email', FIELD_LIMITS.email));
+  const core = validateCoreFields(formCoreValues('trial'));
   if (!core.ok) return;
   waHandoff('IRONFORGE — Free trial class booking', [
     { label: 'Name', value: core.name },
@@ -332,7 +334,7 @@ function trialHandoffFromForm() {
 }
 
 function inquiryHandoffFromForm() {
-  const core = validateCoreFields(field('inq-name', FIELD_LIMITS.name), field('inq-phone', FIELD_LIMITS.phone), field('inq-email', FIELD_LIMITS.email));
+  const core = validateCoreFields(formCoreValues('inq'));
   if (!core.ok) return;
   waHandoff('IRONFORGE — Membership inquiry', [
     { label: 'Name', value: core.name },
@@ -346,7 +348,7 @@ function inquiryHandoffFromForm() {
 }
 
 function contactHandoffFromForm() {
-  const core = validateCoreFields(field('cf-name', FIELD_LIMITS.name), field('cf-phone', FIELD_LIMITS.phone), field('cf-email', FIELD_LIMITS.email));
+  const core = validateCoreFields(formCoreValues('cf'));
   if (!core.ok) return;
   waHandoff('IRONFORGE — Contact message', [
     { label: 'Name', value: core.name },
@@ -359,7 +361,7 @@ function contactHandoffFromForm() {
 
 function openWhatsApp(number) {
   const msg = encodeURIComponent("Hello IRONFORGE! I'd like to ask about memberships and trial classes.");
-  const destination = String(number || window.IRONFORGE_CONFIG?.gymWhatsApp || '').replace(/\D/g, '');
+  const destination = normalizePhoneDigits(number || window.IRONFORGE_CONFIG?.gymWhatsApp || '');
   if (!destination) {
     showToast('WhatsApp contact is not configured yet.');
     return;
@@ -389,21 +391,15 @@ function switchCalcTab(tab) {
 
 function calculateMacros(e) {
   if (e) e.preventDefault();
-  const sex = document.getElementById('calc-sex')?.value || 'male';
-  const age = Number(document.getElementById('calc-age')?.value) || 28;
-  const weight = Number(document.getElementById('calc-weight')?.value) || 74;
-  const height = Number(document.getElementById('calc-height')?.value) || 175;
-  const activity = Number(document.getElementById('calc-activity')?.value) || 1.55;
-  const goal = document.getElementById('calc-goal')?.value || 'maintain';
-
-  const bmr = 10 * weight + 6.25 * height - 5 * age + (sex === 'male' ? 5 : -161);
-  const tdee = Math.round(bmr * activity);
-  const targetKcal = Math.max(1200, goal === 'cut' ? tdee - 450 : goal === 'bulk' ? tdee + 300 : tdee);
-  const proteinG = Math.round(weight * (goal === 'cut' ? 2.1 : 1.9));
-  const fatG = Math.round((targetKcal * 0.25) / 9);
-  const carbsG = Math.max(50, Math.round((targetKcal - proteinG * 4 - fatG * 9) / 4));
-
-  const recommendedProgram = goal === 'cut' ? 'HIIT Blast' : goal === 'bulk' ? 'Powerlifting & Strength' : 'CrossFit X';
+  const result = AppLogic.calculateMacroTargets({
+    sex: document.getElementById('calc-sex')?.value || 'male',
+    age: document.getElementById('calc-age')?.value,
+    weight: document.getElementById('calc-weight')?.value,
+    height: document.getElementById('calc-height')?.value,
+    activity: document.getElementById('calc-activity')?.value,
+    goal: document.getElementById('calc-goal')?.value || 'maintain',
+  });
+  const { tdee, targetKcal, proteinG, fatG, carbsG, recommendedProgram } = result;
   const container = document.getElementById('calc-macros-result');
   if (!container) return;
 
@@ -427,14 +423,10 @@ function calculateMacros(e) {
 function calculateOneRepMax(e) {
   if (e) e.preventDefault();
   const lift = document.getElementById('orm-lift')?.value || 'Back Squat';
-  const weight = Number(document.getElementById('orm-weight')?.value) || 100;
-  const reps = Math.min(12, Math.max(1, Number(document.getElementById('orm-reps')?.value) || 5));
-
-  const oneRm = estimateOneRepMax(weight, reps);
-  const roundTo2_5 = val => Math.round(val / 2.5) * 2.5;
-  const heavy = roundTo2_5(oneRm * 0.85);
-  const hypertrophy = roundTo2_5(oneRm * 0.75);
-  const volume = roundTo2_5(oneRm * 0.65);
+  const { weight, reps, oneRm, heavy, hypertrophy, volume } = AppLogic.calculateStrengthZones(
+    document.getElementById('orm-weight')?.value,
+    document.getElementById('orm-reps')?.value
+  );
 
   const container = document.getElementById('calc-1rm-result');
   if (!container) return;
@@ -469,7 +461,7 @@ function plateClassSuffix(kg) {
 
 function calculatePlateLoader(e) {
   if (e) e.preventDefault();
-  const targetKg = Number(document.getElementById('plate-target')?.value) || 100;
+  const targetKg = AppLogic.clampNumber(document.getElementById('plate-target')?.value, 1, 1000, 100);
   const barKg = Number(document.getElementById('plate-bar')?.value) === 15 ? 15 : 20;
   const useCollars = document.getElementById('plate-collars')?.value === '1';
 
@@ -511,16 +503,15 @@ function calculatePlateLoader(e) {
 /* ===== MEMBERSHIP BILLING TOGGLE ===== */
 let currentBillingCycle = 'monthly';
 function setBillingCycle(cycle, btn) {
-  currentBillingCycle = cycle || 'monthly';
+  const quote = AppLogic.getBillingQuote(0, cycle);
+  currentBillingCycle = quote.cycle;
   document.querySelectorAll('.billing-btn').forEach(b => b.classList.remove('active'));
   btn?.classList.add('active');
 
-  const multiplier = cycle === 'annual' ? 0.75 : cycle === 'quarterly' ? 0.85 : 1;
-  const note = cycle === 'annual' ? 'Billed annually (save 25%)' : cycle === 'quarterly' ? 'Billed quarterly (save 15%)' : 'Billed monthly';
-
   document.querySelectorAll('.plan-card[data-monthly]').forEach(card => {
     const base = Number(card.dataset.monthly) || 0;
-    const discounted = Math.round(base * multiplier);
+    const discounted = AppLogic.getBillingQuote(base, currentBillingCycle).price;
+    const note = quote.note;
     const priceWrap = card.querySelector('.plan-price');
     const valEl = card.querySelector('.price-val');
     const noteEl = card.querySelector('.plan-billing-note');
@@ -575,7 +566,8 @@ function copyAddress() {
 }
 
 /* ===== ADMIN PANEL & SECURITY ===== */
-const AdminAuth = createAdminAuth(typeof localStorage !== 'undefined' ? localStorage : undefined);
+const AdminAuth = createAdminAuth(getRawStorage() || undefined);
+const ADMIN_DATA_KEYS = Object.freeze([STORAGE.inquiries, STORAGE.trials, STORAGE.messages, STORAGE.photos]);
 let adminUnlocked = false;
 
 function showAdminView(view) {
@@ -609,11 +601,11 @@ function openAdminPanel() {
 }
 
 function adminSetBusy(busy) {
-  ['admin-pass', 'admin-pass-new', 'admin-pass-confirm'].forEach(id => {
+  ['admin-pass', 'admin-pass-new', 'admin-pass-confirm', 'admin-pass-current', 'admin-pass-next', 'admin-pass-next-confirm'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = busy;
   });
-  document.querySelectorAll('#adminLogin button, #adminSetup button').forEach(b => { b.disabled = busy; });
+  document.querySelectorAll('#adminLogin button, #adminSetup button, #admin-passcode-change button').forEach(b => { b.disabled = busy; });
 }
 
 function updateLockMessage() {
@@ -631,7 +623,14 @@ function updateLockMessage() {
   }
 }
 
-function adminProvision() {
+async function adminProvision() {
+  // A provisioned browser must change its passcode through AdminAuth.change
+  // (which verifies the current passcode), never by re-provisioning.
+  if (AdminAuth.isProvisioned()) {
+    showAdminView('login');
+    showToast('⚠️ Admin access is already configured. Enter the current passcode.');
+    return;
+  }
   const passNew = document.getElementById('admin-pass-new');
   const passConfirm = document.getElementById('admin-pass-confirm');
   if (!passNew || !passConfirm) return;
@@ -640,16 +639,19 @@ function adminProvision() {
     return;
   }
   adminSetBusy(true);
-  AdminAuth.provision(passNew.value).then(() => {
+  try {
+    await AdminAuth.provision(passNew.value);
     passNew.value = '';
     passConfirm.value = '';
     unlockAdminDashboard();
-  }).catch(err => {
+  } catch (err) {
     showToast('⚠️ ' + err.message);
-  }).then(() => adminSetBusy(false));
+  } finally {
+    adminSetBusy(false);
+  }
 }
 
-function adminLogin() {
+async function adminLogin() {
   const state = AdminAuth.getLockState();
   if (state.locked) {
     updateLockMessage();
@@ -663,7 +665,8 @@ function adminLogin() {
     return;
   }
   adminSetBusy(true);
-  AdminAuth.verify(pass).then(result => {
+  try {
+    const result = await AdminAuth.verify(pass);
     if (result.ok) {
       if (passInput) passInput.value = '';
       unlockAdminDashboard();
@@ -676,9 +679,11 @@ function adminLogin() {
       showToast('❌ Incorrect passcode.');
       updateLockMessage();
     }
-  }).catch(err => {
+  } catch (err) {
     showToast('⚠️ ' + err.message);
-  }).then(() => adminSetBusy(false));
+  } finally {
+    adminSetBusy(false);
+  }
 }
 
 function unlockAdminDashboard() {
@@ -689,23 +694,62 @@ function unlockAdminDashboard() {
 }
 
 function adminChangePasscode() {
-  const current = window.prompt('Enter the CURRENT admin passcode:');
-  if (current == null) return;
-  const next = window.prompt('Enter the NEW passcode (min 8 characters):');
-  if (next == null) return;
-  AdminAuth.change(current, next).then(result => {
-    if (result.ok) showToast('Passcode changed.');
-    else if (result.locked) showToast('⚠️ Locked — try again in ' + Math.ceil(result.retryAfterMs / 1000) + 's.');
-    else showToast('❌ Current passcode is incorrect, or the new one violates policy.');
-  }).catch(err => showToast('⚠️ ' + err.message));
+  if (!adminUnlocked) return;
+  const panel = document.getElementById('admin-passcode-change');
+  if (!panel) return;
+  panel.hidden = false;
+  panel.querySelector('input')?.focus();
+}
+
+async function adminSubmitPasscodeChange() {
+  if (!adminUnlocked) return;
+  const currentInput = document.getElementById('admin-pass-current');
+  const nextInput = document.getElementById('admin-pass-next');
+  const confirmInput = document.getElementById('admin-pass-next-confirm');
+  if (!currentInput || !nextInput || !confirmInput) return;
+  if (nextInput.value !== confirmInput.value) {
+    showToast('⚠️ New passcodes do not match.');
+    return;
+  }
+  adminSetBusy(true);
+  try {
+    const result = await AdminAuth.change(currentInput.value, nextInput.value);
+    if (result.ok) {
+      adminCancelPasscodeChange();
+      showToast('Passcode changed.');
+    } else if (result.locked) {
+      updateLockMessage();
+      showToast('⚠️ Locked — try again in ' + Math.ceil(result.retryAfterMs / 1000) + 's.');
+    } else {
+      updateLockMessage();
+      showToast('❌ Current passcode is incorrect, or the new one violates policy.');
+    }
+  } catch (err) {
+    showToast('⚠️ ' + err.message);
+  } finally {
+    currentInput.value = '';
+    nextInput.value = '';
+    confirmInput.value = '';
+    adminSetBusy(false);
+  }
+}
+
+function adminCancelPasscodeChange() {
+  ['admin-pass-current', 'admin-pass-next', 'admin-pass-next-confirm'].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) input.value = '';
+  });
+  const panel = document.getElementById('admin-passcode-change');
+  if (panel) panel.hidden = true;
 }
 
 function adminResetAccess() {
-  if (!window.confirm('Reset admin access?\n\nThis deletes the passcode AND all locally stored inquiries, trials, messages and photos in THIS browser. This cannot be undone.')) return;
+  if (!window.confirm('Reset admin access?\n\nThis deletes the admin passcode AND all locally stored inquiries, trials, messages and photos in THIS browser. Member accounts are kept. This cannot be undone.')) return;
   AdminAuth.reset();
-  Object.keys(STORAGE).forEach(k => {
-    try { localStorage.removeItem(STORAGE[k]); } catch (err) { /* ignore */ }
-  });
+  ADMIN_DATA_KEYS.forEach(key => removeData(key));
+  adminUnlocked = false;
+  adminCancelPasscodeChange();
+  adminPages.clear();
   renderPublicGalleryPhotos();
   showToast('Admin access reset. Set a new passcode.');
   showAdminView('setup');
@@ -715,6 +759,7 @@ document.getElementById('admin-pass')?.addEventListener('keydown', e => { if (e.
 document.getElementById('admin-pass-confirm')?.addEventListener('keydown', e => { if (e.key === 'Enter') adminProvision(); });
 
 function loadAdminData() {
+  if (!adminUnlocked) return;
   loadAdminInquiries();
   loadAdminTrials();
   loadAdminPhotos();
@@ -724,6 +769,7 @@ function loadAdminData() {
 }
 
 function updateAdminStats() {
+  if (!adminUnlocked) return;
   const inq = getData(STORAGE.inquiries);
   const tri = getData(STORAGE.trials);
   const msg = getData(STORAGE.messages);
@@ -736,6 +782,7 @@ function updateAdminStats() {
 }
 
 function loadAdminInquiries() {
+  if (!adminUnlocked) return;
   const inqList = document.getElementById('inquiries-list');
   if (!inqList) return;
   const inquiries = [...getData(STORAGE.inquiries), ...getData(STORAGE.messages)];
@@ -750,7 +797,7 @@ function loadAdminInquiries() {
     return;
   }
   inqList.innerHTML = page.items.map(item => {
-    const phoneDigits = String(item.phone || '').replace(/[^0-9]/g, '');
+    const phoneDigits = normalizePhoneDigits(item.phone);
     return `
     <div class="inquiry-item">
       <div class="badge">${escapeHtml(item.type)}</div>
@@ -773,6 +820,7 @@ function loadAdminInquiries() {
 }
 
 function loadAdminTrials() {
+  if (!adminUnlocked) return;
   const triList = document.getElementById('trials-list');
   if (!triList) return;
   const trials = getData(STORAGE.trials);
@@ -786,7 +834,7 @@ function loadAdminTrials() {
     return;
   }
   triList.innerHTML = page.items.map(item => {
-    const phoneDigits = String(item.phone || '').replace(/[^0-9]/g, '');
+    const phoneDigits = normalizePhoneDigits(item.phone);
     return `
     <div class="inquiry-item">
       <div class="badge">Trial &middot; ${escapeHtml(item.class || 'General')}</div>
@@ -853,6 +901,7 @@ function debounceListSearch(containerId, render) {
 }
 
 function exportAdminCsv(kind) {
+  if (!adminUnlocked) return;
   let rows = [];
   if (kind === 'inquiries') rows = [...getData(STORAGE.inquiries), ...getData(STORAGE.messages)];
   else if (kind === 'trials') rows = getData(STORAGE.trials);
@@ -862,29 +911,40 @@ function exportAdminCsv(kind) {
     showToast('⚠️ Nothing to export yet.');
     return;
   }
-  const headers = [...new Set(rows.flatMap(r => Object.keys(r)))];
-  const csv = [headers.map(sanitizeCsvCell).join(','), ...rows.map(r => headers.map(h => sanitizeCsvCell(r[h])).join(','))].join('\n');
+  const csv = AppLogic.serializeRecordsToCsv(rows);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = `ironforge-${kind}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   URL.revokeObjectURL(url);
   showToast('Exported ' + kind + ' CSV.');
 }
 
+const CLEARABLE_DATA = Object.freeze({
+  inquiries: STORAGE.inquiries,
+  trials: STORAGE.trials,
+  messages: STORAGE.messages,
+  photos: STORAGE.photos,
+});
+
 function clearData(type) {
+  if (!adminUnlocked || !Object.prototype.hasOwnProperty.call(CLEARABLE_DATA, type)) return;
   if (confirm('Are you sure you want to clear all ' + type + '?')) {
-    localStorage.removeItem(STORAGE[type]);
-    if (type === 'inquiries') loadAdminInquiries();
-    if (type === 'trials') loadAdminTrials();
+    if (!removeData(CLEARABLE_DATA[type])) return;
+    if (type === 'inquiries') { adminPages.set('inquiries-list', 1); loadAdminInquiries(); }
+    if (type === 'trials') { adminPages.set('trials-list', 1); loadAdminTrials(); }
+    if (type === 'photos') { loadAdminPhotos(); renderPublicGalleryPhotos(); }
     updateAdminStats();
     showToast('Data cleared.');
   }
 }
 
 function switchAdminTab(tab, element) {
+  if (!adminUnlocked) return;
   const btn = element instanceof Event ? element.currentTarget : element;
   document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.admin-section').forEach(s => { s.hidden = true; });
@@ -893,11 +953,6 @@ function switchAdminTab(tab, element) {
   if (section) section.hidden = false;
   if (tab === 'gallery') loadAdminPhotos();
 }
-
-document.addEventListener('click', (event) => {
-  const actionButton = event.target.closest('[data-member-action]');
-  if (actionButton) handleMemberDashboardAction({ target: actionButton });
-});
 
 /* ===== PHOTO UPLOAD & PUBLIC GALLERY INTEGRATION ===== */
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -938,6 +993,7 @@ async function optimizeGalleryPhoto(file, dataUrl) {
 }
 
 async function uploadPhotos(e) {
+  if (!adminUnlocked) return;
   const input = e.target;
   const files = Array.from(input.files || []);
   input.value = '';
@@ -968,7 +1024,11 @@ async function uploadPhotos(e) {
         continue;
       }
       const optimized = await optimizeGalleryPhoto(file, dataUrl);
-      photos.push({ id: Date.now() + accepted, src: optimized, name: clampText(file.name, 120) });
+      if (!isValidImageDataUrl(optimized)) {
+        rejected.push(file.name + ': invalid image data');
+        continue;
+      }
+      photos.push({ id: newId(), src: optimized, name: clampText(file.name, 120) });
       accepted++;
     } catch (err) {
       rejected.push(file.name + ': could not be read');
@@ -976,12 +1036,11 @@ async function uploadPhotos(e) {
   }
 
   if (accepted > 0) {
-    try {
-      localStorage.setItem(STORAGE.photos, JSON.stringify(photos));
+    if (replaceData(STORAGE.photos, photos, { silent: true })) {
       loadAdminPhotos();
       renderPublicGalleryPhotos();
       showToast(accepted + ' photo(s) added' + (rejected.length ? ' — ' + rejected.length + ' skipped.' : '.'));
-    } catch (err) {
+    } else {
       showToast('⚠️ Storage full — upload fewer or smaller photos.');
       loadAdminPhotos();
     }
@@ -991,6 +1050,7 @@ async function uploadPhotos(e) {
 }
 
 function loadAdminPhotos() {
+  if (!adminUnlocked) return;
   const photos = getData(STORAGE.photos);
   const grid = document.getElementById('admin-photos');
   if (!grid) return;
@@ -1029,8 +1089,12 @@ function loadAdminPhotos() {
 }
 
 function deletePhoto(id) {
+  if (!adminUnlocked) return;
   const photos = getData(STORAGE.photos).filter(p => p.id !== id);
-  localStorage.setItem(STORAGE.photos, JSON.stringify(photos));
+  if (!replaceData(STORAGE.photos, photos, { silent: true })) {
+    showToast('⚠️ Could not delete photo. Browser storage is unavailable.');
+    return;
+  }
   loadAdminPhotos();
   renderPublicGalleryPhotos();
   showToast('Photo deleted.');
@@ -1080,11 +1144,7 @@ let currentLightboxIndex = -1;
 let currentPhotoKey = '';
 
 function readPhotoLikes() {
-  try {
-    const likes = JSON.parse(localStorage.getItem('ig_photo_likes') || '{}');
-    return likes && typeof likes === 'object' && !Array.isArray(likes) ? likes : {};
-  }
-  catch { return {}; }
+  return getObject(STORAGE.photoLikes, {});
 }
 
 function showPhotoLike(item) {
@@ -1106,8 +1166,10 @@ function togglePhotoLike() {
   const previous = Boolean(likes[currentPhotoKey]);
   updatePhotoLikeButton(!previous);
   likes[currentPhotoKey] = !previous;
-  try { localStorage.setItem('ig_photo_likes', JSON.stringify(likes)); }
-  catch { updatePhotoLikeButton(previous); showToast('Could not save your like.'); }
+  if (!setObject(STORAGE.photoLikes, likes, { silent: true })) {
+    updatePhotoLikeButton(previous);
+    showToast('Could not save your like.');
+  }
 }
 
 function getVisibleGalleryItems() {
@@ -1204,55 +1266,7 @@ function updateHeroFloorStatus() {
   statusEl.classList.toggle('closed', !isOpen);
   if (hoursEl) hoursEl.textContent = isWeekend ? '6:00 AM – 10:00 PM' : '5:00 AM – 11:00 PM';
 
-  const weeklyClasses = {
-    0: [{ hr: 9, time: '9:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' }],
-    1: [
-      { hr: 6, time: '6:00 AM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
-      { hr: 9, time: '9:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
-      { hr: 18, time: '6:00 PM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
-      { hr: 20, time: '8:00 PM', name: 'HIIT Blast', coach: 'Rajan Sharma' },
-    ],
-    2: [
-      { hr: 6, time: '6:00 AM', name: 'HIIT Blast', coach: 'Rajan Sharma' },
-      { hr: 9, time: '9:00 AM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
-      { hr: 18, time: '6:00 PM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
-      { hr: 20, time: '8:00 PM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
-    ],
-    3: [
-      { hr: 6, time: '6:00 AM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
-      { hr: 9, time: '9:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
-      { hr: 18, time: '6:00 PM', name: 'HIIT Blast', coach: 'Rajan Sharma' },
-      { hr: 20, time: '8:00 PM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
-    ],
-    4: [
-      { hr: 6, time: '6:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
-      { hr: 9, time: '9:00 AM', name: 'HIIT Blast', coach: 'Rajan Sharma' },
-      { hr: 18, time: '6:00 PM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
-      { hr: 20, time: '8:00 PM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
-    ],
-    5: [
-      { hr: 6, time: '6:00 AM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
-      { hr: 9, time: '9:00 AM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
-      { hr: 18, time: '6:00 PM', name: 'HIIT Blast', coach: 'Arjun Mehta' },
-      { hr: 20, time: '8:00 PM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
-    ],
-    6: [
-      { hr: 6, time: '6:00 AM', name: 'HIIT Blast', coach: 'Arjun Mehta' },
-      { hr: 9, time: '9:00 AM', name: 'Boxing & MMA', coach: 'Arjun Mehta' },
-      { hr: 18, time: '6:00 PM', name: 'Powerlifting & Strength', coach: 'Rajan Sharma' },
-      { hr: 20, time: '8:00 PM', name: 'Yoga & Mindfulness', coach: 'Priya Nair' },
-    ],
-  };
-
-  const todaySlots = weeklyClasses[day] || weeklyClasses[1];
-  let nextSlot = todaySlots.find(s => s.hr > hour);
-  let dayPrefix = 'Today';
-  if (!nextSlot) {
-    const tomorrowSlots = weeklyClasses[(day + 1) % 7] || weeklyClasses[1];
-    nextSlot = tomorrowSlots[0];
-    dayPrefix = 'Tomorrow';
-  }
-
+  const { dayPrefix, slot: nextSlot } = AppLogic.getNextClass(now);
   classEl.textContent = nextSlot.name;
   metaEl.textContent = `${dayPrefix} · ${nextSlot.time} · Coach ${nextSlot.coach}`;
   bookBtn.dataset.program = nextSlot.name;
@@ -1269,6 +1283,13 @@ function refreshTimetableUI() {
   headers.forEach((th, idx) => th.classList.toggle('is-today', idx === todayColIdx));
 
   const member = typeof getCurrentMember === 'function' ? getCurrentMember() : null;
+  const bookings = typeof getClassBookings === 'function' ? getClassBookings() : [];
+  const slotCounts = new Map();
+  const memberSlots = new Set();
+  bookings.forEach(booking => {
+    slotCounts.set(booking.slotKey, (slotCounts.get(booking.slotKey) || 0) + 1);
+    if (member && booking.memberId === member.id) memberSlots.add(booking.slotKey);
+  });
   table.querySelectorAll('tbody tr').forEach(tr => {
     const cells = [...tr.querySelectorAll('td')];
     cells.forEach((td, idx) => {
@@ -1280,8 +1301,8 @@ function refreshTimetableUI() {
       const time = btn.dataset.time || '';
       const program = btn.dataset.program || '';
       const slotKey = typeof makeSlotKey === 'function' ? makeSlotKey(dayLabel, time, program) : `${dayLabel}|${time}|${program}`;
-      const bookedCount = typeof getSlotBookingCount === 'function' ? getSlotBookingCount(slotKey) : 0;
-      const isMine = member && typeof isMemberBooked === 'function' ? isMemberBooked(member.id, slotKey) : false;
+      const bookedCount = slotCounts.get(slotKey) || 0;
+      const isMine = Boolean(member && memberSlots.has(slotKey));
 
       btn.classList.toggle('is-booked', isMine);
       let badge = btn.querySelector('.slot-cap');
@@ -1290,7 +1311,7 @@ function refreshTimetableUI() {
         badge.className = 'slot-cap';
         btn.appendChild(badge);
       }
-      badge.textContent = isMine ? 'Booked' : `${16 - bookedCount}/16 left`;
+      badge.textContent = isMine ? 'Booked' : `${Math.max(0, 16 - bookedCount)}/16 left`;
     });
   });
 }
@@ -1299,6 +1320,15 @@ function refreshTimetableUI() {
 function bindUiEvents() {
   document.addEventListener('click', (event) => {
     const target = event.target;
+
+    // Admin member actions (delegated in the single UI click handler).
+    const memberActionEl = target.closest('[data-member-action]');
+    if (memberActionEl) {
+      if (typeof handleMemberDashboardAction === 'function') {
+        handleMemberDashboardAction({ target: memberActionEl });
+      }
+      return;
+    }
 
     // Modal backdrop close (unless inside modal content)
     const stopPropEl = target.closest('[data-stop-propagation="true"]');
@@ -1352,7 +1382,6 @@ function bindUiEvents() {
       else if (action === 'wa-trial') trialHandoffFromForm();
       else if (action === 'wa-inquiry') inquiryHandoffFromForm();
       else if (action === 'member-logout') logoutMember();
-      else if (action === 'member-pay-self') markMemberPaid(getCurrentMember()?.id);
       else if (action === 'member-switch-plan') switchMemberPlan();
       else if (action === 'fill-demo-member') fillDemoMemberCredentials();
       else if (action === 'open-admin') openAdminPanel();
@@ -1360,6 +1389,8 @@ function bindUiEvents() {
       else if (action === 'admin-login') adminLogin();
       else if (action === 'admin-reset') adminResetAccess();
       else if (action === 'admin-change-pass') adminChangePasscode();
+      else if (action === 'admin-change-pass-submit') adminSubmitPasscodeChange();
+      else if (action === 'admin-change-pass-cancel') adminCancelPasscodeChange();
       return;
     }
 
@@ -1491,7 +1522,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const config = window.IRONFORGE_CONFIG || {};
   document.querySelectorAll('[data-config="phone"]').forEach(link => {
     if (config.contactPhone) {
-      link.href = `tel:${config.contactPhone}`;
+      const dial = sanitizeTel(config.contactPhone);
+      if (dial) link.href = `tel:${dial}`;
       link.textContent = config.contactPhone;
     }
   });

@@ -17,6 +17,7 @@ const {
   clampText,
   isValidEmail,
   isValidPhone,
+  normalizePhoneDigits,
   sanitizeCsvCell,
   sanitizeTel,
   isValidImageDataUrl,
@@ -25,6 +26,8 @@ const {
   getMembershipStatus,
   createPaymentReminderText,
   createAdminAuth,
+  hashMemberPassword,
+  verifyMemberPassword,
   estimateOneRepMax,
   calculateBarbellPlates,
 } = require('../js/security-utils.js');
@@ -76,6 +79,8 @@ test('escapeHtml handles null/undefined/numbers safely', () => {
 
 test('clampText bounds length and trims', () => {
   assert.equal(clampText('   hi  ', 10), 'hi');
+  assert.equal(clampText('x'.repeat(500), 80).length, 80);
+  assert.equal(clampText(null, 10), '');
 });
 
 test('isValidEmail accepts legitimate addresses', () => {
@@ -173,6 +178,13 @@ test('timingSafeEqual compares secrets correctly', () => {
   assert.equal(timingSafeEqual(a, new Uint8Array([1, 2, 3, 5])), false);
   assert.equal(timingSafeEqual(a, new Uint8Array([1, 2, 3])), false);
   assert.equal(timingSafeEqual(null, a), false);
+  assert.equal(timingSafeEqual(new Uint8Array(0), new Uint8Array(0)), false);
+});
+
+test('normalizePhoneDigits keeps only digits and handles empty input', () => {
+  assert.equal(normalizePhoneDigits('+91 (98765) 43210'), '919876543210');
+  assert.equal(normalizePhoneDigits('abc'), '');
+  assert.equal(normalizePhoneDigits(null), '');
 });
 
 test('membership status flags active, due soon, and overdue correctly', () => {
@@ -191,11 +203,6 @@ test('payment reminder text is useful and short', () => {
   assert.match(message, /Elite/i);
   assert.match(message, /2999|₹/i);
   assert.ok(message.length < 220);
-});
-
-test('clampText bounds length and trims', () => {
-  assert.equal(clampText('x'.repeat(500), 80).length, 80);
-  assert.equal(clampText(null, 10), '');
 });
 
 /* ================= Admin passcode module ================= */
@@ -298,12 +305,48 @@ test('corrupted or tampered verifier storage fails safely', async () => {
   const result = await auth.verify('anything');
   assert.equal(result.ok, false);
   assert.equal(result.provisionRequired, true);
+
+  const good = createAdminAuth(memoryStorage(), { iterations: 1000 });
+  await good.provision('S7rong-Passcode!');
+  const tamperedStorage = memoryStorage();
+  tamperedStorage.setItem('ig_admin_verifier', JSON.stringify({ ...good.getVerifier(), iterations: 1 }));
+  const tampered = createAdminAuth(tamperedStorage, { iterations: 1000 });
+  assert.equal(tampered.isProvisioned(), false);
+  assert.equal((await tampered.verify('S7rong-Passcode!')).provisionRequired, true);
+});
+
+test('member password hashing uses a salted verifier and verifies only the matching password', async () => {
+  const verifier = await hashMemberPassword('a long member passphrase');
+  assert.equal(verifier.v, 1);
+  assert.equal(verifier.alg, 'PBKDF2-SHA256');
+  assert.notEqual(verifier.saltB64, verifier.hashB64);
+  assert.equal(await verifyMemberPassword('a long member passphrase', verifier), true);
+  assert.equal(await verifyMemberPassword('wrong passphrase', verifier), false);
+});
+
+test('verifyMemberPassword rejects tampered or malformed verifier parameters', async () => {
+  const verifier = await hashMemberPassword('a long member passphrase');
+  assert.equal(await verifyMemberPassword('a long member passphrase', null), false);
+  assert.equal(await verifyMemberPassword('a long member passphrase', 'plain'), false);
+  assert.equal(await verifyMemberPassword('a long member passphrase', { ...verifier, iterations: 1 }), false);
+  assert.equal(await verifyMemberPassword('a long member passphrase', { ...verifier, iterations: 1e12 }), false);
+  assert.equal(await verifyMemberPassword('a long member passphrase', { ...verifier, saltB64: 'short' }), false);
+  assert.equal(await verifyMemberPassword('a long member passphrase', { ...verifier, hashB64: 'not*base64!' }), false);
+  assert.equal(await verifyMemberPassword('a long member passphrase', { ...verifier, saltB64: '' }), false);
+});
+
+test('hashMemberPassword rejects empty and overly long passwords', async () => {
+  await assert.rejects(() => hashMemberPassword(''), /empty/i);
+  await assert.rejects(() => hashMemberPassword('x'.repeat(1025)), /too long/i);
 });
 
 /* ================= CSV & tel URI sanitization ================= */
 
 test('sanitizeCsvCell neutralizes formula injection vectors (CWE-1236)', () => {
-  for (const payload of ['=CMD|"/C calc"!A0', '+1+1', '-2+3', '@SUM(1,2)', '\t=1', '\r=1']) {
+  for (const payload of [
+    '=CMD|"/C calc"!A0', '+1+1', '-2+3', '@SUM(1,2)', '\t=1', '\r=1',
+    ' =1+1', '   +SUM(1,2)', '\t@payload',
+  ]) {
     const out = sanitizeCsvCell(payload);
     assert.ok(out.startsWith('"\''), 'must prefix formula trigger with single quote: ' + out);
   }
