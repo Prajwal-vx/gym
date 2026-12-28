@@ -6,9 +6,6 @@
    so the rest of the application and markup keep working.
    ============================================================ */
 
-const VALID_PLANS = MemberService.VALID_PLANS;
-const CLASS_CAP = MemberService.CLASS_CAP;
-
 function formatCurrency(amount) {
   const num = Number(amount) || 0;
   return '₹' + num.toLocaleString('en-IN');

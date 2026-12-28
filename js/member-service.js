@@ -56,10 +56,6 @@
       return date.toISOString().slice(0, 10);
     }
 
-    function planAmount(plan) {
-      return hasOwn(VALID_PLANS, plan) ? VALID_PLANS[plan] : null;
-    }
-
     function snapshotMember(member, expiresAt) {
       return {
         id: member.id,
@@ -418,9 +414,7 @@
     return {
       VALID_PLANS,
       CLASS_CAP,
-      SESSION_TTL_MS,
       addDays,
-      planAmount,
       ensureMemberSeedData,
       getMemberStatus,
       getMemberByCredentials,
@@ -458,7 +452,7 @@
     };
   }
 
-  const api = { VALID_PLANS, CLASS_CAP, SESSION_TTL_MS, createMemberService };
+  const api = { VALID_PLANS, CLASS_CAP, createMemberService };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

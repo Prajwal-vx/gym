@@ -225,8 +225,6 @@
 
     return {
       FIELD_LIMITS,
-      BILLING_CYCLES,
-      WEEKLY_CLASSES,
       clampNumber,
       validateCoreFields,
       buildTrialRecord,

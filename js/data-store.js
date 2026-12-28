@@ -153,7 +153,6 @@
       removeData,
       getObject,
       setObject,
-      writeValue,
       getRawStorage: getStorage,
       newId,
     };
@@ -171,7 +170,6 @@
     removeData: defaultStore.removeData,
     getObject: defaultStore.getObject,
     setObject: defaultStore.setObject,
-    writeValue: defaultStore.writeValue,
     getRawStorage: defaultStore.getRawStorage,
     newId: defaultStore.newId,
   };

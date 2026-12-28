@@ -174,7 +174,7 @@
   function getMembershipStatus(nextDueDate) {
     var due = nextDueDate == null || nextDueDate === '' ? null : new Date(nextDueDate);
     if (!(due instanceof Date) || Number.isNaN(due.getTime())) {
-      return { state: 'inactive', label: 'Unknown', daysLeft: 0, message: 'Membership status unavailable.' };
+      return { state: 'inactive', label: 'Unknown', message: 'Membership status unavailable.' };
     }
     var today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -182,12 +182,12 @@
     var diffDays = Math.round((due.getTime() - today.getTime()) / 86400000);
 
     if (diffDays < 0) {
-      return { state: 'overdue', label: 'Overdue', daysLeft: diffDays, message: 'Payment is overdue.' };
+      return { state: 'overdue', label: 'Overdue', message: 'Payment is overdue.' };
     }
     if (diffDays <= 7) {
-      return { state: 'dueSoon', label: 'Due soon', daysLeft: diffDays, message: 'Payment is due soon.' };
+      return { state: 'dueSoon', label: 'Due soon', message: 'Payment is due soon.' };
     }
-    return { state: 'active', label: 'Active', daysLeft: diffDays, message: 'Membership is active.' };
+    return { state: 'active', label: 'Active', message: 'Membership is active.' };
   }
 
   function createPaymentReminderText(planName, amount, dueDate) {
@@ -392,7 +392,7 @@
           }
           writeJson(LOCK_KEY, next);
           var after = getLockState();
-          return { ok: false, locked: after.locked, retryAfterMs: after.retryAfterMs, attemptsRemaining: Math.max(0, MAX_ATTEMPTS - (attempts % MAX_ATTEMPTS)) };
+          return { ok: false, locked: after.locked, retryAfterMs: after.retryAfterMs };
         });
     }
 
@@ -419,16 +419,7 @@
       reset: reset,
       isProvisioned: isProvisioned,
       getVerifier: getVerifier,
-      getLockState: getLockState,
-      clearLock: clearLock,
-      policy: {
-        min: MIN_PASSCODE,
-        max: MAX_PASSCODE,
-        maxAttempts: MAX_ATTEMPTS,
-        baseLockMs: BASE_LOCK_MS,
-        maxLockMs: MAX_LOCK_MS,
-        pbkdf2Iterations: iterations
-      }
+      getLockState: getLockState
     };
   }
 
@@ -495,7 +486,6 @@
     timingSafeEqual: timingSafeEqual,
     getMembershipStatus: getMembershipStatus,
     createPaymentReminderText: createPaymentReminderText,
-    hasWebCrypto: hasWebCrypto,
     createAdminAuth: createAdminAuth,
     hashMemberPassword: hashMemberPassword,
     verifyMemberPassword: verifyMemberPassword,

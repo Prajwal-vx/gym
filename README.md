@@ -51,8 +51,7 @@ DOM-free modules that are unit-tested directly in Node: `js/data-store.js`
 `js/security-utils.js` (escaping, validation, hashing). UI code in
 `js/members.js` and `js/app.js` keeps the existing global function names and
 markup behavior. `tools/lint.mjs` enforces the script load order and prevents
-direct `localStorage` access outside `js/data-store.js`. See
-`EXISTING_ARCHITECTURE.md` for details.
+direct `localStorage` access outside `js/data-store.js`.
 
 ## Run
 
@@ -94,7 +93,7 @@ tests + 4 server/performance tests. There is no browser end-to-end suite yet.
 
 Dependency audit: the project declares **zero runtime/dev dependencies** (see `package.json`) — there is no supply-chain surface to audit. (`npm audit` on this machine fails with an environment-level `EALLOWSCRIPTS` policy error from the local npm configuration; it is unrelated to this project.)
 
-See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) for deployment limits and the work required before handling real member or payment data.
+This is a static demonstration, not a production membership system: authentication, PII storage, payments, uploads, backups, and monitoring require a server backend. See [SECURITY.md](SECURITY.md) before handling real member or payment data.
 
 ## Forms & where submissions go
 

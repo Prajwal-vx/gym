@@ -51,7 +51,10 @@ function onScrollUpdate() {
     const id = section.getAttribute('id');
     if (marker >= top && marker < top + height) {
       navLinks.forEach(link => {
-        link.classList.toggle('active-link', link.getAttribute('href') === '#' + id);
+        const isActive = link.getAttribute('href') === '#' + id;
+        link.classList.toggle('active-link', isActive);
+        if (isActive) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
     }
   });
@@ -220,10 +223,6 @@ document.addEventListener('keydown', (e) => {
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.gallery-item[role="button"]')) {
-    e.preventDefault();
-    openLightbox(e.target);
-  }
 });
 
 /* ===== FORM SUBMISSIONS & VALIDATION ===== */
@@ -242,11 +241,45 @@ function formCoreValues(prefix) {
   };
 }
 
+function clearFieldError(input) {
+  if (!input) return;
+  input.removeAttribute('aria-invalid');
+  const errorId = input.id + '-error';
+  document.getElementById(errorId)?.remove();
+  if (input.getAttribute('aria-describedby') === errorId) input.removeAttribute('aria-describedby');
+}
+
+function showFieldError(input, message) {
+  const group = input?.closest('.form-group');
+  if (!group || !input.id) return;
+  const errorId = input.id + '-error';
+  let errorEl = document.getElementById(errorId);
+  if (!errorEl) {
+    errorEl = document.createElement('p');
+    errorEl.id = errorId;
+    errorEl.className = 'field-error';
+    errorEl.setAttribute('role', 'alert');
+    group.appendChild(errorEl);
+  }
+  errorEl.textContent = message;
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', errorId);
+}
+
 function validateCoreFields(values, prefix) {
+  if (prefix) {
+    ['name', 'phone', 'email'].forEach(key => clearFieldError(document.getElementById(prefix + '-' + key)));
+  }
   const result = AppLogic.validateCoreFields(values);
   if (!result.ok) {
     showToast(result.message);
-    if (prefix) document.getElementById(prefix + '-' + result.field)?.focus();
+    if (prefix) {
+      const input = document.getElementById(prefix + '-' + result.field);
+      if (input) {
+        showFieldError(input, stripStatusMessage(result.message));
+        input.focus();
+      }
+    }
     return { ok: false };
   }
   return { ok: true, ...result.fields };
@@ -320,7 +353,7 @@ function waHandoff(title, lines) {
 }
 
 function trialHandoffFromForm() {
-  const core = validateCoreFields(formCoreValues('trial'));
+  const core = validateCoreFields(formCoreValues('trial'), 'trial');
   if (!core.ok) return;
   waHandoff('IRONFORGE — Free trial class booking', [
     { label: 'Name', value: core.name },
@@ -334,7 +367,7 @@ function trialHandoffFromForm() {
 }
 
 function inquiryHandoffFromForm() {
-  const core = validateCoreFields(formCoreValues('inq'));
+  const core = validateCoreFields(formCoreValues('inq'), 'inq');
   if (!core.ok) return;
   waHandoff('IRONFORGE — Membership inquiry', [
     { label: 'Name', value: core.name },
@@ -348,7 +381,7 @@ function inquiryHandoffFromForm() {
 }
 
 function contactHandoffFromForm() {
-  const core = validateCoreFields(formCoreValues('cf'));
+  const core = validateCoreFields(formCoreValues('cf'), 'cf');
   if (!core.ok) return;
   waHandoff('IRONFORGE — Contact message', [
     { label: 'Name', value: core.name },
@@ -505,8 +538,11 @@ let currentBillingCycle = 'monthly';
 function setBillingCycle(cycle, btn) {
   const quote = AppLogic.getBillingQuote(0, cycle);
   currentBillingCycle = quote.cycle;
-  document.querySelectorAll('.billing-btn').forEach(b => b.classList.remove('active'));
-  btn?.classList.add('active');
+  document.querySelectorAll('.billing-btn').forEach(b => {
+    const active = b === btn;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
 
   document.querySelectorAll('.plan-card[data-monthly]').forEach(card => {
     const base = Number(card.dataset.monthly) || 0;
@@ -527,8 +563,11 @@ function setBillingCycle(cycle, btn) {
 
 /* ===== SCHEDULE & GALLERY FILTERS ===== */
 function filterSchedule(type, btn) {
-  document.querySelectorAll('#schedule .filter-pill').forEach(p => p.classList.remove('active'));
-  btn?.classList.add('active');
+  document.querySelectorAll('#schedule .filter-pill').forEach(p => {
+    const active = p === btn;
+    p.classList.toggle('active', active);
+    p.setAttribute('aria-pressed', String(active));
+  });
   document.querySelectorAll('#schedule .class-slot').forEach(slot => {
     const slotType = slot.dataset.type || 'all';
     const match = type === 'all' || slotType === type;
@@ -537,8 +576,11 @@ function filterSchedule(type, btn) {
 }
 
 function filterGallery(category, btn) {
-  document.querySelectorAll('#gallery .filter-pill').forEach(p => p.classList.remove('active'));
-  btn?.classList.add('active');
+  document.querySelectorAll('#gallery .filter-pill').forEach(p => {
+    const active = p === btn;
+    p.classList.toggle('active', active);
+    p.setAttribute('aria-pressed', String(active));
+  });
   document.querySelectorAll('#galleryGrid .gallery-item').forEach(item => {
     const itemCat = item.dataset.category || 'all';
     const show = category === 'all' || itemCat === category;
@@ -943,12 +985,14 @@ function clearData(type) {
   }
 }
 
-function switchAdminTab(tab, element) {
+function switchAdminTab(tab, btn) {
   if (!adminUnlocked) return;
-  const btn = element instanceof Event ? element.currentTarget : element;
-  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(t => {
+    const active = t === btn;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-pressed', String(active));
+  });
   document.querySelectorAll('.admin-section').forEach(s => { s.hidden = true; });
-  if (btn) btn.classList.add('active');
   const section = document.getElementById('admin-' + tab);
   if (section) section.hidden = false;
   if (tab === 'gallery') loadAdminPhotos();
@@ -1107,23 +1151,21 @@ function renderPublicGalleryPhotos() {
 
   const photos = getData(STORAGE.photos).filter(p => p && isValidImageDataUrl(p.src));
   photos.forEach(p => {
-    const item = document.createElement('div');
+    const item = document.createElement('button');
+    item.type = 'button';
     item.className = 'gallery-item reveal visible';
     item.dataset.category = 'strength';
     item.dataset.uploadedPhoto = 'true';
     item.dataset.photoId = String(p.id);
-    item.setAttribute('role', 'button');
-    item.setAttribute('tabindex', '0');
     const safeTitle = clampText(p.name.replace(/\.[^.]+$/, ''), 60) || 'Gym Photo';
     item.setAttribute('aria-label', 'Open ' + safeTitle + ' photo');
-    item.addEventListener('click', () => openLightbox(item));
 
     const img = document.createElement('img');
     img.setAttribute('src', p.src);
     img.setAttribute('alt', safeTitle);
     img.setAttribute('loading', 'lazy');
 
-    const overlay = document.createElement('div');
+    const overlay = document.createElement('span');
     overlay.className = 'gallery-overlay';
     const icon = document.createElement('i');
     icon.className = 'fas fa-expand';
@@ -1186,7 +1228,10 @@ function openLightbox(el) {
   const lightboxCaption = document.getElementById('lightbox-caption');
   const lightbox = document.getElementById('lightbox');
 
-  if (img && lightboxImg) lightboxImg.src = img.src;
+  if (img && lightboxImg) {
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt || caption?.textContent || '';
+  }
   if (caption && lightboxCaption) lightboxCaption.textContent = caption.textContent;
   if (lightbox) {
     lastLightboxTrigger = el;
@@ -1209,7 +1254,10 @@ function stepLightbox(delta) {
   const caption = target.querySelector('.gallery-overlay span');
   const lightboxImg = document.getElementById('lightbox-img');
   const lightboxCaption = document.getElementById('lightbox-caption');
-  if (img && lightboxImg) lightboxImg.src = img.src;
+  if (img && lightboxImg) {
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt || caption?.textContent || '';
+  }
   if (caption && lightboxCaption) lightboxCaption.textContent = caption.textContent;
 }
 
@@ -1225,13 +1273,17 @@ function closeLightbox() {
 }
 
 /* ===== TOAST ===== */
+function stripStatusMessage(message) {
+  return String(message).replace(/^[✅❌⚠️📣📩🎯👋🔓\s]+/u, '');
+}
+
 let toastTimer = null;
 function showToast(msg) {
   const toast = document.getElementById('toast');
   const toastMsg = document.getElementById('toast-msg');
   const icon = toast?.querySelector('i');
   const isError = /^[⚠❌]/u.test(msg);
-  const cleanMessage = String(msg).replace(/^[✅❌⚠️📣📩🎯👋🔓\s]+/u, '');
+  const cleanMessage = stripStatusMessage(msg);
   if (toastMsg) toastMsg.textContent = cleanMessage;
   if (icon) {
     icon.className = isError ? 'fas fa-circle-exclamation' : 'fas fa-circle-check';
@@ -1503,11 +1555,19 @@ function bindUiEvents() {
     document.getElementById('photo-input')?.click();
   });
   document.getElementById('photo-input')?.addEventListener('change', uploadPhotos);
+
+  document.addEventListener('input', (event) => {
+    const control = event.target.closest?.('[aria-invalid="true"]');
+    if (control) clearFieldError(control);
+  });
 }
 
 /* ===== INITIALIZATION ===== */
 document.addEventListener('DOMContentLoaded', () => {
   bindUiEvents();
+  document.querySelectorAll('.billing-btn, .filter-pill, .admin-tab').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
+  });
   document.getElementById('lightbox-like')?.addEventListener('click', togglePhotoLike);
   document.querySelectorAll('img[loading="lazy"]').forEach(image => {
     if (image.complete) return;

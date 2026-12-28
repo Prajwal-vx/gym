@@ -6,7 +6,7 @@
   --orange: #F77B00;
   --orange-light: #FF9429;
   --orange-subtle: rgba(247, 123, 0, 0.12);
-  --gray-dark: #7A828C;
+  --gray-dark: #8B939D;
   --gray-mid: #A3ABB4;
   --gray-light: #E2E6EA;
   --black: #07080A;
@@ -27,7 +27,7 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; font-size: 16px; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; font-size: 16px; }
 
 body {
   font-family: var(--font-body);
@@ -249,9 +249,9 @@ a { color: inherit; }
 .btn-secondary:hover { border-color: var(--orange); color: var(--orange-light); }
 
 .btn-whatsapp {
-  background: #1B9E4B;
+  background: #17853F;
   color: var(--white);
-  border: 1px solid #1B9E4B;
+  border: 1px solid #17853F;
   padding: 13px 22px;
   border-radius: 10px;
   font-size: 0.925rem;
@@ -263,7 +263,7 @@ a { color: inherit; }
   justify-content: center;
   gap: 10px;
 }
-.btn-whatsapp:hover { background: #16873F; border-color: #16873F; transform: translateY(-1px); }
+.btn-whatsapp:hover { background: #0F6B33; border-color: #0F6B33; transform: translateY(-1px); }
 
 .full-width { width: 100%; }
 
@@ -783,6 +783,11 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
   aspect-ratio: 4 / 3;
   cursor: pointer;
   background: var(--dark-2);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  appearance: none;
 }
 .gallery-item.large { grid-column: span 2; aspect-ratio: 16 / 9; }
 .gallery-item.tall { grid-row: span 2; aspect-ratio: auto; }
@@ -999,11 +1004,12 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  visibility: hidden;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0s linear 0.28s;
 }
 .faq-answer-inner { overflow: hidden; }
 .faq-answer-inner p { padding: 0 22px 18px; color: var(--gray-mid); font-size: 0.92rem; line-height: 1.7; }
-.faq-item.open .faq-answer { grid-template-rows: 1fr; opacity: 1; }
+.faq-item.open .faq-answer { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
 
 /* ========== CONTACT & FORMS ========== */
 .contact { background: var(--dark-2); }
@@ -1038,7 +1044,8 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 0;
+  padding: 6px 0;
+  min-height: 32px;
 }
 .copy-address-btn:hover { text-decoration: underline; }
 
@@ -1071,9 +1078,13 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
 }
 .form-group input:focus,
 .form-group select:focus,
-.form-group textarea:focus { border-color: var(--orange); outline: none; }
+.form-group textarea:focus { border-color: var(--orange); }
+.form-group input[aria-invalid="true"],
+.form-group select[aria-invalid="true"],
+.form-group textarea[aria-invalid="true"] { border-color: #ff8a8a; }
 .form-group input::placeholder,
-.form-group textarea::placeholder { color: rgba(255, 255, 255, 0.35); }
+.form-group textarea::placeholder { color: rgba(255, 255, 255, 0.55); }
+.field-error { color: #ff8a8a; font-size: 0.78rem; line-height: 1.4; }
 .form-group select option { background: var(--dark-2); color: var(--white); }
 .contact-form button + button,
 .modal-form button + button { margin-top: 10px; }
@@ -1086,7 +1097,7 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
 .footer-brand p { color: var(--gray-mid); font-size: 0.88rem; margin: 14px 0 18px; max-width: 280px; }
 .footer-social { display: flex; gap: 10px; }
 .footer-social a {
-  width: 38px; height: 38px;
+  width: 44px; height: 44px;
   background: var(--dark-2);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -1110,7 +1121,7 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
 .footer-bottom p { color: var(--gray-dark); font-size: 0.82rem; }
 .footer-bottom a { color: var(--gray-mid); text-decoration: none; }
 .footer-bottom a:hover { color: var(--orange-light); }
-.footer-admin-link { padding: 0; border: 0; background: none; color: var(--gray-mid); cursor: pointer; font-size: 0.82rem; }
+.footer-admin-link { padding: 6px 2px; border: 0; background: none; color: var(--gray-mid); cursor: pointer; font-size: 0.82rem; }
 .footer-admin-link:hover { color: var(--orange-light); }
 
 /* ========== FLOATING ACTIONS ========== */
@@ -1118,7 +1129,7 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
   position: fixed;
   bottom: 88px; right: 24px;
   width: 52px; height: 52px;
-  background: #1B9E4B;
+  background: #17853F;
   border: 0;
   border-radius: 50%;
   color: var(--white);
@@ -1131,7 +1142,7 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
   z-index: 100;
   transition: var(--transition);
 }
-.whatsapp-float:hover { background: #16873F; transform: translateY(-2px); }
+.whatsapp-float:hover { background: #0F6B33; transform: translateY(-2px); }
 .whatsapp-tooltip {
   position: absolute;
   right: 62px;
@@ -1201,8 +1212,8 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
 .modal-overlay.active .modal { transform: translateY(0) scale(1); }
 .modal-close {
   position: absolute;
-  top: 14px; right: 14px;
-  width: 36px; height: 36px;
+  top: 10px; right: 10px;
+  width: 44px; height: 44px;
   background: var(--dark-3);
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -1414,17 +1425,17 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
 .admin-photo-item button {
   position: absolute;
   top: 6px; right: 6px;
-  width: 24px; height: 24px;
+  width: 32px; height: 32px;
   background: rgba(220, 53, 69, 0.9);
   border: 0;
   border-radius: 50%;
   color: var(--white);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   cursor: pointer;
 }
 .admin-hint { font-size: 0.82rem; color: var(--gray-mid); background: var(--dark-3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
 .admin-lock-msg { font-size: 0.82rem; font-weight: 600; color: #ffd166; background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.25); border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
-.link-danger { display: block; width: 100%; background: none; border: 0; color: var(--gray-mid); font-size: 0.8rem; cursor: pointer; margin-top: 12px; text-decoration: underline; }
+.link-danger { display: block; width: 100%; background: none; border: 0; color: var(--gray-mid); font-size: 0.8rem; cursor: pointer; margin-top: 12px; padding: 10px 0; text-decoration: underline; }
 
 /* ========== LIGHTBOX & TOAST ========== */
 .lightbox {
@@ -1541,10 +1552,22 @@ section[id], main[id], #memberDashboard { scroll-margin-top: 84px; }
   .whatsapp-float { right: 16px; bottom: 76px; width: 48px; height: 48px; font-size: 1.25rem; }
   .back-top { right: 17px; bottom: 18px; width: 44px; height: 44px; }
   .lightbox-nav { top: auto; bottom: 20px; transform: none; }
+  .filter-pill, .billing-btn, .calc-tab, .program-btn, .trainer-book-btn, .plan-btn,
+  .member-auth-tab, .admin-action-btn, .admin-tab, .copy-address-btn, .member-mini-btn,
+  .demo-fill-btn, .footer-admin-link, .link-danger, .inquiry-actions button,
+  .member-admin-actions button { min-height: 44px; }
+  .member-pr-del, .admin-photo-item button { min-width: 44px; min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .reveal { opacity: 1; transform: none; }
 }
 
 /* Keep list controls and image placeholders stable while content loads. */
@@ -1828,8 +1851,8 @@ html { scrollbar-gutter: stable; }
   background: transparent;
   border: 1px solid var(--border);
   color: var(--gray-mid);
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 6px;
   cursor: pointer;
 }
